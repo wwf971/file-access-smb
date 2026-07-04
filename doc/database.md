@@ -8,8 +8,11 @@ SMB external table:
   - `fileAccessPointId` text primary key
   - `name` text
   - `metadata` jsonb
+  - `isInTrashbin` boolean
   - `createdAt` timestamptz
   - `updatedAt` timestamptz
+
+`isInTrashbin` is used for database-backed SMB external file access points. Moving an item to trashbin does not remove the row and does not delete SMB files. Permanent delete removes the database row only.
 
 SMB internal file access point table:
 
@@ -120,9 +123,13 @@ Schema file:
 
 - `../database/init_db.sql`
 
+Migration scripts:
+
+- `../script/_2_migrate.py`: adds `smb_file_access_point.isInTrashbin` and its index for existing databases
+
 Startup behavior:
 
-1. read first item from `config_databases`
+1. read first item from `config_dbs`
 2. if `database_name` does not exist, create it
 3. run schema init SQL
 

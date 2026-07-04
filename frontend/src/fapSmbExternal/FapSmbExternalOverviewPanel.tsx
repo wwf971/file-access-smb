@@ -1,5 +1,6 @@
 import { observer } from 'mobx-react-lite'
 import { KeyValues } from '@wwf971/react-comp-misc'
+import { appStore } from '../store/appStore'
 import { fapSmbExternalStore } from '../store/fapSmbExternalStore'
 
 const FapSmbExternalOverviewPanel = observer(() => {
@@ -15,8 +16,11 @@ const FapSmbExternalOverviewPanel = observer(() => {
           type="button"
           className="main-btn"
           disabled={fapSmbExternalStore.isSaving || !fapSmbExternalStore.canWrite}
-          onClick={() => {
-            fapSmbExternalStore.requestCreateOne()
+          onClick={async () => {
+            const result = await fapSmbExternalStore.requestCreateOne()
+            if (result.isSuccess && result.fileAccessPointId) {
+              appStore.selectFapSmbExternal(result.fileAccessPointId, 'config')
+            }
           }}
         >
           create FAP SMB external

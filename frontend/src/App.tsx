@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { observer } from 'mobx-react-lite'
-import { Login, SpinningCircle } from '@wwf971/react-comp-misc'
+import { Login, PanelDual, SpinningCircle } from '@wwf971/react-comp-misc'
 import './App.css'
 import ResourceTree from './ResourceTree'
 import ResourcePanel from './ResourcePanel'
@@ -9,8 +9,7 @@ import TaskCopyMovePanel from './task/TaskCopyMovePanel'
 import TaskPanel from './task/TaskPanel'
 import FapSmbExternalEditorTxt from './fapSmbExternal/FapSmbExternalEditorTxt'
 import FapSmbExternalUploadFile from './fapSmbExternal/FapSmbExternalUploadFile'
-import { appStore } from './store/appStore'
-import { authStore } from './store/authStore'
+import { appStore, authStore } from './store/appStore'
 import { fapSmbExternalStore } from './store/fapSmbExternalStore'
 import { taskStore } from './store/taskStore'
 
@@ -64,12 +63,14 @@ const App = observer(() => {
     <div className="app-root">
       <Header />
       <div className="app-layout">
-        <aside className="left-panel">
-          <ResourceTree />
-        </aside>
-        <section className="right-panel">
-          <ResourcePanel />
-        </section>
+        <PanelDual initialWidth={280}>
+          <div className="left-panel">
+            <ResourceTree />
+          </div>
+          <div className="right-panel">
+            <ResourcePanel />
+          </div>
+        </PanelDual>
       </div>
       {fapSmbExternalStore.isZipRunning ? (
         <div className="zip-overlay-root">

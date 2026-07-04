@@ -11,7 +11,7 @@ auth:
       password: example_read_password
       permission: R
 
-config_databases:
+config_dbs:
   local:
     ip: 127.0.0.1
     port: 5432

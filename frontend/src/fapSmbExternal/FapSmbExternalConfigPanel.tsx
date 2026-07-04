@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { observer } from 'mobx-react-lite'
-import { KeyValues, MetadataKeyValues, SpinningCircle } from '@wwf971/react-comp-misc'
+import { ButtonWithDropDown, EditIcon, KeyValues, MessageBar, MetadataKeyValues, SpinningCircle } from '@wwf971/react-comp-misc'
 import { fapSmbExternalStore } from '../store/fapSmbExternalStore'
 
 type MetadataRow = {
@@ -9,12 +9,45 @@ type MetadataRow = {
   value: string
 }
 
+type MessageState = {
+  status: 'idle' | 'loading' | 'success' | 'error'
+  messageText: string
+}
+
+const METADATA_KEY_ORDER = ['host', 'username', 'password', 'share', 'path']
+
+const buildMetadataRows = (metadata: Record<string, unknown> = {}) => {
+  const orderedKeys = [
+    ...METADATA_KEY_ORDER.filter((key) => Object.prototype.hasOwnProperty.call(metadata, key)),
+    ...Object.keys(metadata).filter((key) => !METADATA_KEY_ORDER.includes(key)),
+  ]
+  return orderedKeys.map((key, index) => ({
+    id: `${key}_${index}`,
+    key: String(key || ''),
+    value: String(metadata[key] ?? ''),
+  }))
+}
+
+const buildMetadataObjectFromRows = (rows: MetadataRow[]) => {
+  const metadataObject: Record<string, string> = {}
+  rows.forEach((row) => {
+    const key = String(row.key || '').trim()
+    if (!key) {
+      return
+    }
+    metadataObject[key] = String(row.value || '')
+  })
+  return metadataObject
+}
+
 const FapSmbExternalConfigPanel = observer(() => {
   const item = fapSmbExternalStore.selectedItem
-  const [name, setName] = useState('')
+  const titleEditRef = useRef<HTMLDivElement | null>(null)
+  const actionGroupRef = useRef<HTMLDivElement | null>(null)
+  const actionTrackRef = useRef<HTMLDivElement | null>(null)
   const [metadataRows, setMetadataRows] = useState<MetadataRow[]>([])
   const [selectedMetadataTag, setSelectedMetadataTag] = useState<string | null>(null)
-  const [messageState, setMessageState] = useState({
+  const [messageState, setMessageState] = useState<MessageState>({
     status: 'idle',
     messageText: '',
   })
@@ -23,13 +56,7 @@ const FapSmbExternalConfigPanel = observer(() => {
     if (!item) {
       return
     }
-    setName(item.name)
-    const rowList = Object.entries(item.metadata || {}).map(([key, value], index) => ({
-      id: `${key}_${index}`,
-      key: String(key || ''),
-      value: String(value ?? ''),
-    }))
-    setMetadataRows(rowList)
+    setMetadataRows(buildMetadataRows(item.metadata || {}))
     setSelectedMetadataTag(null)
     setMessageState({
       status: 'idle',
@@ -37,23 +64,37 @@ const FapSmbExternalConfigPanel = observer(() => {
     })
   }, [item?.fileAccessPointId])
 
+  useEffect(() => {
+    const track = actionTrackRef.current
+    if (!track) {
+      return
+    }
+    track.style.transform = `translateX(${-fapSmbExternalStore.actionButtonGroupScrollLeft}px)`
+  }, [fapSmbExternalStore.actionButtonGroupScrollLeft])
+
   const canWrite = fapSmbExternalStore.canWrite
-  const isPanelLocked = fapSmbExternalStore.isChecking || fapSmbExternalStore.isSaving || fapSmbExternalStore.isDeleting
+  const isPanelLocked = (
+    fapSmbExternalStore.isChecking
+    || fapSmbExternalStore.isSaving
+    || fapSmbExternalStore.isDeleting
+    || fapSmbExternalStore.isRenaming
+  )
 
   const selectedRowIndex = selectedMetadataTag
     ? metadataRows.findIndex((row) => row.id === selectedMetadataTag)
     : -1
 
-  const buildMetadataObject = () => {
-    const metadataObject: Record<string, string> = {}
-    metadataRows.forEach((row) => {
-      const key = String(row.key || '').trim()
-      if (!key) {
-        return
-      }
-      metadataObject[key] = String(row.value || '')
+  const requestSaveMetadataRows = async (nextRows: MetadataRow[]) => {
+    const result = await fapSmbExternalStore.requestUpdateCurrent(item?.name || '', buildMetadataObjectFromRows(nextRows))
+    setMessageState({
+      status: result?.isSuccess ? 'success' : 'error',
+      messageText: result?.messageText || '',
     })
-    return metadataObject
+    if (result?.isSuccess) {
+      setMetadataRows(nextRows)
+      return { code: 0, message: result.messageText || 'saved' }
+    }
+    return { code: -1, message: result?.messageText || 'save failed' }
   }
 
   const handleCheckConnection = async (isForceReconnect: boolean) => {
@@ -71,65 +112,206 @@ const FapSmbExternalConfigPanel = observer(() => {
     })
   }
 
+  const handleActionGroupWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    const container = actionGroupRef.current
+    const track = actionTrackRef.current
+    if (!container || !track) {
+      return
+    }
+    const maxScrollLeft = Math.max(0, track.scrollWidth - container.clientWidth)
+    if (maxScrollLeft <= 0) {
+      return
+    }
+    const deltaX = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
+    if (!deltaX) {
+      return
+    }
+    event.preventDefault()
+    const nextScrollLeft = Math.max(0, Math.min(maxScrollLeft, fapSmbExternalStore.actionButtonGroupScrollLeft + deltaX))
+    fapSmbExternalStore.setActionButtonGroupScrollLeft(nextScrollLeft)
+  }
+
+  const isTitleRenaming = (
+    Boolean(item)
+    && fapSmbExternalStore.renameEditId === item.fileAccessPointId
+    && fapSmbExternalStore.renameSurfaceText === 'title'
+  )
+
+  useEffect(() => {
+    if (!item || !isTitleRenaming) {
+      return
+    }
+    const element = titleEditRef.current
+    if (!element) {
+      return
+    }
+    element.textContent = fapSmbExternalStore.renameDraftText
+    element.focus()
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    const selection = window.getSelection()
+    selection?.removeAllRanges()
+    selection?.addRange(range)
+  }, [item, isTitleRenaming])
+
   if (!item) {
     return <div className="panel-title">No FAP SMB external selected</div>
   }
 
   return (
     <div className={`panel-root ${isPanelLocked ? 'panel-locked' : ''}`}>
-      <div className="panel-title">
-        SMB Config {item.name} [{item.sourceType}]
+      <div className="panel-title-row">
+        {isTitleRenaming ? (
+          <div className="panel-title-edit-root">
+            <div
+              ref={titleEditRef}
+              className="panel-title panel-title-edit"
+              contentEditable={!fapSmbExternalStore.isRenaming}
+              suppressContentEditableWarning={true}
+              onBlur={(event) => {
+                fapSmbExternalStore.submitRename(item.fileAccessPointId, event.currentTarget.textContent || '')
+              }}
+              onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
+                if (event.key === 'Escape') {
+                  event.preventDefault()
+                  fapSmbExternalStore.cancelRename()
+                }
+                if (event.nativeEvent.isComposing) {
+                  return
+                }
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  fapSmbExternalStore.submitRename(item.fileAccessPointId, event.currentTarget.textContent || '')
+                }
+              }}
+            />
+            {fapSmbExternalStore.isRenaming ? <SpinningCircle width={14} height={14} /> : null}
+          </div>
+        ) : (
+          <>
+            <div className="panel-title">
+              SMB Config {item.name} [{item.sourceType}]
+            </div>
+            {item.sourceType !== 'config' && canWrite ? (
+              <button
+                type="button"
+                className="panel-title-edit-btn"
+                onClick={() => fapSmbExternalStore.startRename(item.fileAccessPointId, 'title')}
+                disabled={isPanelLocked || item.isInTrashbin}
+              >
+                <EditIcon width={14} height={14} />
+              </button>
+            ) : null}
+          </>
+        )}
       </div>
-      <div className={`frontend-message-bar status-${messageState.messageText ? messageState.status : 'empty'}`}>
-        {messageState.status === 'loading' && messageState.messageText ? <SpinningCircle width={13} height={13} /> : null}
-        <div className="frontend-message-content">
-          <span className={messageState.messageText ? '' : 'frontend-message-empty'}>{messageState.messageText || '(NO MESSAGE)'}</span>
-          <button
-            type="button"
-            className="frontend-message-dismiss-btn"
-            onClick={() => {
-              setMessageState({
-                status: 'idle',
-                messageText: '',
-              })
-            }}
-            disabled={messageState.status === 'loading' || !messageState.messageText}
-          >
-            Dismiss
-          </button>
-        </div>
-      </div>
+      <MessageBar
+        data={{
+          messageState,
+          idleText: 'ready',
+        }}
+        config={{
+          heightSize: 'sm',
+          isOneLine: false,
+        }}
+        onEvent={(eventType) => {
+          if (eventType === 'dismissMessageRequest') {
+            setMessageState({
+              status: 'idle',
+              messageText: '',
+            })
+          }
+        }}
+      />
       <div className="panel-row">
-        <button
-          type="button"
-          className="main-btn"
-          onClick={() => {
-            handleCheckConnection(false)
-          }}
-          disabled={isPanelLocked}
+        <div
+          className="button-scroll-root"
+          ref={actionGroupRef}
+          onWheel={handleActionGroupWheel}
         >
-          check connection
-        </button>
-        <button
-          type="button"
-          className="main-btn"
-          onClick={() => {
-            handleCheckConnection(true)
-          }}
-          disabled={isPanelLocked}
-        >
-          force reconnect
-        </button>
-        <button
-          type="button"
-          className="main-btn"
-          onClick={() => {
-            fapSmbExternalStore.requestLoadList()
-          }}
-          disabled={isPanelLocked}
-        >
-          reload list
-        </button>
+          <div
+            ref={actionTrackRef}
+            className="button-scroll-track"
+          >
+            <button
+              type="button"
+              className="main-btn"
+              onClick={() => {
+                handleCheckConnection(false)
+              }}
+              disabled={isPanelLocked || item.isInTrashbin}
+            >
+              check connection
+            </button>
+            <button
+              type="button"
+              className="main-btn"
+              onClick={() => {
+                handleCheckConnection(true)
+              }}
+              disabled={isPanelLocked || item.isInTrashbin}
+            >
+              force reconnect
+            </button>
+            <button
+              type="button"
+              className="main-btn"
+              onClick={() => {
+                fapSmbExternalStore.requestLoadList()
+              }}
+              disabled={isPanelLocked}
+            >
+              reload list
+            </button>
+            {item.isDeletable && canWrite ? (
+              <ButtonWithDropDown
+                data={{
+                  label: 'delete',
+                  items: [
+                    {
+                      id: 'delete-to-trashbin',
+                      label: 'Delete to Trashbin',
+                      isDisabled: item.isInTrashbin === true,
+                    },
+                    {
+                      id: 'restore-from-trashbin',
+                      label: 'Restore from Trashbin',
+                      isDisabled: item.isInTrashbin !== true,
+                    },
+                    {
+                      id: 'delete-permanently',
+                      label: 'Delete Permanently',
+                    },
+                  ],
+                }}
+                config={{
+                  isDisabled: isPanelLocked,
+                  buttonClassName: 'main-btn danger-btn',
+                  minWidth: 170,
+                }}
+                onEvent={async (eventType: string, eventData: any) => {
+                  if (eventType !== 'itemClick') {
+                    return
+                  }
+                  let result = { isSuccess: false, messageText: '' }
+                  if (eventData?.itemId === 'delete-to-trashbin') {
+                    result = await fapSmbExternalStore.requestMoveToTrashbin(item.fileAccessPointId)
+                  }
+                  if (eventData?.itemId === 'restore-from-trashbin') {
+                    result = await fapSmbExternalStore.requestRestoreFromTrashbin(item.fileAccessPointId)
+                  }
+                  if (eventData?.itemId === 'delete-permanently') {
+                    result = await fapSmbExternalStore.requestDeletePermanent(item.fileAccessPointId)
+                  }
+                  setMessageState({
+                    status: result.isSuccess ? 'success' : 'error',
+                    messageText: result.messageText,
+                  })
+                }}
+              />
+            ) : null}
+          </div>
+        </div>
       </div>
       <div className="kv-wrap">
         <KeyValues
@@ -139,17 +321,9 @@ const FapSmbExternalConfigPanel = observer(() => {
             { key: 'metadataValid', value: item.isMetadataValid ? 'true' : 'false' },
             { key: 'validationErrors', value: item.validationErrorTextList.join(' | ') || '-' },
             { key: 'deletable', value: item.isDeletable ? 'true' : 'false' },
+            { key: 'trashbin', value: item.isInTrashbin ? 'true' : 'false' },
           ]}
           isEditable={false}
-        />
-      </div>
-      <div className="editor-grid fap-name-row">
-        <input
-          className="text-input"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder="name"
-          disabled={isPanelLocked || !item.isDeletable || !canWrite}
         />
       </div>
       <MetadataKeyValues
@@ -161,33 +335,40 @@ const FapSmbExternalConfigPanel = observer(() => {
         }}
         config={{
           isLocked: isPanelLocked,
-          isEditable: item.isDeletable && canWrite,
+          isEditable: item.isDeletable && canWrite && !item.isInTrashbin,
+          isMessageVisible: false,
         }}
         onEvent={async (eventType, eventData) => {
           if (eventType === 'selectedRowIdChange') {
             if (eventData.selectedRowId === null) {
               return
             }
-            setSelectedMetadataTag(eventData.selectedRowId)
+            setSelectedMetadataTag(String(eventData.selectedRowId))
             return
           }
           if (eventType === 'cellUpdate') {
             const { rowId, field, nextValue } = eventData
-            setMetadataRows((prev) => prev.map((row) => {
-              if (row.id !== rowId) {
+            const normalizedRowId = String(rowId || '')
+            const normalizedField = String(field || '')
+            const normalizedNextValue = String(nextValue ?? '')
+            const nextRows = metadataRows.map((row) => {
+              if (row.id !== normalizedRowId) {
                 return row
               }
-              if (field === 'key') {
-                return { ...row, key: nextValue }
+              if (normalizedField === 'key') {
+                return { ...row, key: normalizedNextValue }
               }
-              return { ...row, value: nextValue }
-            }))
-            return { code: 0 }
+              return { ...row, value: normalizedNextValue }
+            })
+            return requestSaveMetadataRows(nextRows)
           }
           if (eventType === 'addAtEnd') {
             const nextId = `meta_${Date.now()}`
-            setMetadataRows((prev) => [...prev, { id: nextId, key: 'new_key', value: '' }])
-            setSelectedMetadataTag(nextId)
+            const nextRows = [...metadataRows, { id: nextId, key: 'new_key', value: '' }]
+            const result = await requestSaveMetadataRows(nextRows)
+            if (result.code === 0) {
+              setSelectedMetadataTag(nextId)
+            }
             return
           }
           if (eventType === 'addAbove') {
@@ -195,16 +376,16 @@ const FapSmbExternalConfigPanel = observer(() => {
               return
             }
             const nextId = `meta_${Date.now()}`
-            setMetadataRows((prev) => {
-              const selectedIndex = prev.findIndex((row) => row.id === selectedMetadataTag)
-              if (selectedIndex < 0) {
-                return prev
-              }
-              const nextRows = [...prev]
-              nextRows.splice(selectedIndex, 0, { id: nextId, key: 'new_key', value: '' })
-              return nextRows
-            })
-            setSelectedMetadataTag(nextId)
+            const selectedIndex = metadataRows.findIndex((row) => row.id === selectedMetadataTag)
+            if (selectedIndex < 0) {
+              return
+            }
+            const nextRows = [...metadataRows]
+            nextRows.splice(selectedIndex, 0, { id: nextId, key: 'new_key', value: '' })
+            const result = await requestSaveMetadataRows(nextRows)
+            if (result.code === 0) {
+              setSelectedMetadataTag(nextId)
+            }
             return
           }
           if (eventType === 'addBelow') {
@@ -212,52 +393,52 @@ const FapSmbExternalConfigPanel = observer(() => {
               return
             }
             const nextId = `meta_${Date.now()}`
-            setMetadataRows((prev) => {
-              const selectedIndex = prev.findIndex((row) => row.id === selectedMetadataTag)
-              if (selectedIndex < 0) {
-                return prev
-              }
-              const nextRows = [...prev]
-              nextRows.splice(selectedIndex + 1, 0, { id: nextId, key: 'new_key', value: '' })
-              return nextRows
-            })
-            setSelectedMetadataTag(nextId)
+            const selectedIndex = metadataRows.findIndex((row) => row.id === selectedMetadataTag)
+            if (selectedIndex < 0) {
+              return
+            }
+            const nextRows = [...metadataRows]
+            nextRows.splice(selectedIndex + 1, 0, { id: nextId, key: 'new_key', value: '' })
+            const result = await requestSaveMetadataRows(nextRows)
+            if (result.code === 0) {
+              setSelectedMetadataTag(nextId)
+            }
             return
           }
           if (eventType === 'moveUp') {
-            setMetadataRows((prev) => {
-              if (selectedRowIndex <= 0) {
-                return prev
-              }
-              const nextRows = [...prev]
-              const [row] = nextRows.splice(selectedRowIndex, 1)
-              nextRows.splice(selectedRowIndex - 1, 0, row)
-              return nextRows
-            })
+            if (selectedRowIndex <= 0) {
+              return
+            }
+            const nextRows = [...metadataRows]
+            const [row] = nextRows.splice(selectedRowIndex, 1)
+            nextRows.splice(selectedRowIndex - 1, 0, row)
+            await requestSaveMetadataRows(nextRows)
             return
           }
           if (eventType === 'moveDown') {
-            setMetadataRows((prev) => {
-              if (selectedRowIndex < 0 || selectedRowIndex >= prev.length - 1) {
-                return prev
-              }
-              const nextRows = [...prev]
-              const [row] = nextRows.splice(selectedRowIndex, 1)
-              nextRows.splice(selectedRowIndex + 1, 0, row)
-              return nextRows
-            })
+            if (selectedRowIndex < 0 || selectedRowIndex >= metadataRows.length - 1) {
+              return
+            }
+            const nextRows = [...metadataRows]
+            const [row] = nextRows.splice(selectedRowIndex, 1)
+            nextRows.splice(selectedRowIndex + 1, 0, row)
+            await requestSaveMetadataRows(nextRows)
             return
           }
           if (eventType === 'delete') {
             if (!selectedMetadataTag) {
               return
             }
-            setMetadataRows((prev) => prev.filter((row) => row.id !== selectedMetadataTag))
-            setSelectedMetadataTag(null)
+            const nextRows = metadataRows.filter((row) => row.id !== selectedMetadataTag)
+            const result = await requestSaveMetadataRows(nextRows)
+            if (result.code === 0) {
+              setSelectedMetadataTag(null)
+            }
             return
           }
           if (eventType === 'messageStateChange') {
-            setMessageState(eventData.messageState)
+            const nextMessageState = eventData.messageState as MessageState
+            setMessageState(nextMessageState)
             return
           }
           if (eventType === 'messageDismiss') {
@@ -268,36 +449,6 @@ const FapSmbExternalConfigPanel = observer(() => {
           }
         }}
       />
-      <div className="panel-row">
-        <button
-          type="button"
-          className="main-btn"
-          disabled={!item.isDeletable || isPanelLocked || !canWrite}
-          onClick={async () => {
-            const result = await fapSmbExternalStore.requestUpdateCurrent(name, buildMetadataObject())
-            setMessageState({
-              status: result?.isSuccess ? 'success' : 'error',
-              messageText: result?.messageText || '',
-            })
-          }}
-        >
-          save metadata
-        </button>
-        <button
-          type="button"
-          className="main-btn danger-btn"
-          disabled={!item.isDeletable || isPanelLocked || !canWrite}
-          onClick={async () => {
-            const result = await fapSmbExternalStore.requestDeleteCurrent()
-            setMessageState({
-              status: result?.isSuccess ? 'success' : 'error',
-              messageText: result?.messageText || '',
-            })
-          }}
-        >
-          delete
-        </button>
-      </div>
     </div>
   )
 })

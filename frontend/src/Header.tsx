@@ -1,21 +1,18 @@
 import { useEffect, useRef } from 'react'
 import { observer } from 'mobx-react-lite'
-import { authStore } from './store/authStore'
+import { AuthStatusButton } from '@wwf971/react-comp-misc'
+import { authStore } from './store/appStore'
 import { taskStore } from './store/taskStore'
 import TaskItem from './task/TaskItem'
 
 const Header = observer(() => {
   const taskMenuRef = useRef<HTMLDivElement | null>(null)
-  const loginMenuRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     const handleDocumentClick = (event: MouseEvent) => {
       const target = event.target as Node | null
       if (taskMenuRef.current && target && !taskMenuRef.current.contains(target)) {
         taskStore.setDropdownOpen(false)
-      }
-      if (loginMenuRef.current && target && !loginMenuRef.current.contains(target)) {
-        authStore.setMenuOpen(false)
       }
     }
     document.addEventListener('mousedown', handleDocumentClick)
@@ -77,34 +74,25 @@ const Header = observer(() => {
           </div>
         ) : null}
       </div>
-      <div className="app-header-login-wrap" ref={loginMenuRef}>
-        <button
-          type="button"
-          className="app-header-btn"
-          onClick={() => {
-            authStore.setMenuOpen(!authStore.isMenuOpen)
-          }}
-        >
-          {authStore.isLoggedIn ? `login: ${authStore.username || 'user'}` : 'login'}
-        </button>
-        {authStore.isMenuOpen ? (
-          <div className="app-header-menu login-dropdown-menu">
-            <div className="login-dropdown-status">
-              {authStore.isLoggedIn ? `logged in as ${authStore.username || 'user'}` : 'not logged in'}
-            </div>
-            <button
-              type="button"
-              className="mini-btn"
-              disabled={!authStore.isLoggedIn}
-              onClick={() => {
-                authStore.logout()
-              }}
-            >
-              logout
-            </button>
-          </div>
-        ) : null}
-      </div>
+      <AuthStatusButton
+        data={{
+          isLoggedIn: authStore.isLoggedIn,
+          username: authStore.username,
+        }}
+        config={{
+          buttonClassName: 'app-header-btn',
+          menuAlign: 'right',
+          minWidth: 170,
+        }}
+        onEvent={(eventType) => {
+          if (eventType === 'go-login') {
+            authStore.goToLoginPage()
+          }
+          if (eventType === 'sign-out') {
+            authStore.logout()
+          }
+        }}
+      />
     </div>
   )
 })

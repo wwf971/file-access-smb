@@ -339,6 +339,9 @@ def extract_request_auth_token():
             token_from_body = _to_text(body.get("authToken"))
             if token_from_body:
                 return token_from_body
+        token_from_form = _to_text(request.form.get("authToken"))
+        if token_from_form:
+            return token_from_form
     token_from_cookie = _to_text(request.cookies.get(AUTH_COOKIE_NAME))
     if token_from_cookie:
         return token_from_cookie

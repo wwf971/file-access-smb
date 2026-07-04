@@ -13,11 +13,23 @@
 }
 
 .app-layout {
-  display: flex;
   width: max(100%, 1040px);
   min-width: 1040px;
-  gap: 4px;
-  min-height: calc(100vh - 42px);
+  height: calc(100vh - 42px);
+  min-height: 360px;
+}
+
+.app-layout .panel-dual {
+  border-color: #cfd9ea;
+  border-radius: 3px;
+}
+
+.app-layout .panel-dual-divider {
+  background: #edf2fa;
+}
+
+.app-layout .panel-dual-divider:hover {
+  background: #dce7f6;
 }
 
 .app-header-root {
@@ -592,9 +604,7 @@
 }
 
 .left-panel {
-  width: 280px;
-  border: 1px solid #cfd9ea;
-  border-radius: 3px;
+  height: 100%;
   background: #ffffff;
   padding: 4px;
   box-sizing: border-box;
@@ -602,10 +612,7 @@
 }
 
 .right-panel {
-  flex: 1;
-  min-width: 740px;
-  border: 1px solid #cfd9ea;
-  border-radius: 3px;
+  height: 100%;
   background: #ffffff;
   padding: 4px;
   box-sizing: border-box;
@@ -635,11 +642,90 @@
   color: #1f3761;
 }
 
+.panel-title-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+}
+
+.panel-title-edit-root {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.panel-title-edit {
+  min-width: 120px;
+  border: 1px solid #bcd0ee;
+  border-radius: 3px;
+  background: #ffffff;
+  padding: 1px 4px;
+  outline: none;
+}
+
+.panel-title-edit-btn {
+  width: 22px;
+  height: 22px;
+  border: 1px solid #c7d3e8;
+  border-radius: 3px;
+  background: #f7faff;
+  color: #29446f;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tree-rename-root {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tree-rename-text {
+  min-width: 72px;
+  max-width: 170px;
+  border: 1px solid #bcd0ee;
+  border-radius: 3px;
+  background: #ffffff;
+  padding: 0 3px;
+  outline: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tree-rename-source {
+  color: #48648f;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
 .panel-row {
   display: flex;
   gap: 4px;
   align-items: center;
   flex-wrap: wrap;
+}
+
+.button-scroll-root {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.button-scroll-track {
+  width: max-content;
+  max-width: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  will-change: transform;
 }
 
 .panel-locked {

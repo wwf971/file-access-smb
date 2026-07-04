@@ -42,7 +42,7 @@ def _normalize_db_item(item_key: str, raw_item: dict[str, Any]):
 
 def load_database_config():
     config = load_project_config(get_dir_base())
-    raw_databases = config.get("config_databases") or {}
+    raw_databases = config.get("config_dbs") or {}
     if not raw_databases:
         return _normalize_db_item("default", {})
     first_key = list(raw_databases.keys())[0]
@@ -126,10 +126,11 @@ def list_db_file_access_points():
                     fileAccessPointId,
                     name,
                     metadata,
+                    isInTrashbin,
                     createdAt,
                     updatedAt
                 from smb_file_access_point
-                order by createdAt asc
+                order by isInTrashbin asc, createdAt asc
                 """
             )
             row_list = cursor.fetchall() or []
@@ -138,6 +139,7 @@ def list_db_file_access_points():
                     "fileAccessPointId": str(row["fileaccesspointid"]),
                     "name": str(row["name"] or ""),
                     "metadata": row["metadata"] if isinstance(row["metadata"], dict) else {},
+                    "isInTrashbin": row["isintrashbin"] is True,
                     "sourceType": "database",
                     "isDeletable": True,
                     "createdAt": str(row["createdat"] or ""),
@@ -165,9 +167,10 @@ def upsert_db_file_access_point(file_access_point_id: str, name: str, metadata: 
                     fileAccessPointId,
                     name,
                     metadata,
+                    isInTrashbin,
                     updatedAt
                 )
-                values (%s, %s, %s::jsonb, now())
+                values (%s, %s, %s::jsonb, false, now())
                 on conflict (fileAccessPointId) do update set
                     name = excluded.name,
                     metadata = excluded.metadata,
@@ -183,6 +186,29 @@ def upsert_db_file_access_point(file_access_point_id: str, name: str, metadata: 
             "fileAccessPointId": normalized_id,
             "name": normalized_name,
         }
+
+    return run_in_transaction(action)
+
+
+def update_db_file_access_point_trashbin(file_access_point_id: str, is_in_trashbin: bool):
+    normalized_id = str(file_access_point_id or "").strip()
+    if not normalized_id:
+        raise RuntimeError("fileAccessPointId is required")
+
+    def action(db):
+        with closing(db.cursor()) as cursor:
+            cursor.execute(
+                """
+                update smb_file_access_point
+                set isInTrashbin = %s,
+                    updatedAt = now()
+                where fileAccessPointId = %s
+                """,
+                (is_in_trashbin, normalized_id),
+            )
+            if cursor.rowcount < 1:
+                raise RuntimeError(f"file access point not found: {normalized_id}")
+        return {"fileAccessPointId": normalized_id, "isInTrashbin": is_in_trashbin}
 
     return run_in_transaction(action)
 

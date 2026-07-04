@@ -7,6 +7,13 @@ Source types:
 - `config`: loaded from `config.0.yaml`, not deletable from UI/API
 - `database`: created by user and stored in PostgreSQL, editable and deletable
 
+Database-backed items support trashbin state:
+
+- delete to trashbin sets `isInTrashbin`
+- restore clears `isInTrashbin`
+- delete permanently removes the database row
+- none of these operations delete SMB files
+
 Metadata fields:
 
 - `host`
@@ -26,6 +33,7 @@ SMB external connection model:
 
 - backend keeps one active SMB session per file access point id
 - requests share the same connection state with a lock
+- moving to trashbin or permanent deletion disconnects any active SMB session for that file access point
 - UI/API can run:
   - connection check
   - force reconnect

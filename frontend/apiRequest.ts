@@ -1,5 +1,5 @@
 import { resolveApiUrl } from './publicPath'
-import { authStore } from './src/store/authStore'
+import { authStore } from './src/store/appStore'
 
 type ApiResponse<T = Record<string, unknown>> = {
   code: number

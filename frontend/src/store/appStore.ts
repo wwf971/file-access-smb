@@ -1,8 +1,39 @@
 import { makeAutoObservable } from 'mobx'
+import { createAuthStore } from '@wwf971/react-comp-misc'
 import { requestAuthenticatedJson } from '../../apiRequest'
+import { resolveApiUrl } from '../../publicPath'
 import { fapSmbExternalStore } from './fapSmbExternalStore'
 import { fapSmbInternalStore } from './fapSmbInternalStore'
 import { serviceStore } from './serviceStore'
+
+type ApiResponse<T = Record<string, unknown>> = {
+  code: number
+  data?: T
+  message?: string
+}
+
+async function requestJsonData(url: string, options: RequestInit = {}) {
+  const response = await fetch(resolveApiUrl(url), {
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    ...options,
+  })
+  const body = (await response.json()) as ApiResponse
+  if (!response.ok || body.code < 0) {
+    throw new Error(body.message || `request failed: ${response.status}`)
+  }
+  return body.data || {}
+}
+
+export const authStore = createAuthStore({
+  storageKey: 'file-access-smb-auth-token',
+  autoLoginStorageKey: 'file-access-smb-auto-login-enabled',
+  requestJsonData,
+  loginSuccessMessage: 'Login success',
+  logoutSuccessMessage: 'Logged out',
+})
 
 export const PAGE_KEY = {
   serviceMetadata: 'service-metadata',

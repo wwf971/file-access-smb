@@ -21,7 +21,13 @@ if str(_CONFIG_DIR) not in sys.path:
     sys.path.insert(0, str(_CONFIG_DIR))
 
 from config_loader import load_project_config, load_yaml_config_file
-from db import delete_db_file_access_point, get_dir_base, list_db_file_access_points, upsert_db_file_access_point
+from db import (
+    delete_db_file_access_point,
+    get_dir_base,
+    list_db_file_access_points,
+    update_db_file_access_point_trashbin,
+    upsert_db_file_access_point,
+)
 from login import get_request_permission, get_request_user, get_request_zip_encryption_key, get_request_zip_timeout_seconds, has_request_permission
 from smb_service import smb_connection_manager
 from task_service import (
@@ -49,13 +55,19 @@ def _to_text(value: Any):
 
 
 def _normalize_metadata(raw_metadata: dict[str, Any]):
-    return {
+    metadata = {
         "host": _to_text(raw_metadata.get("host")),
         "username": _to_text(raw_metadata.get("username")),
         "password": str(raw_metadata.get("password") or ""),
         "share": _to_text(raw_metadata.get("share")),
         "path": _normalize_path(raw_metadata.get("path")),
     }
+    for key, value in raw_metadata.items():
+        key_text = _to_text(key)
+        if not key_text or key_text in metadata:
+            continue
+        metadata[key_text] = "" if value is None else str(value)
+    return metadata
 
 
 def _normalize_path(path_value: Any):
@@ -191,6 +203,7 @@ def _load_config_file_access_points():
                 "metadata": metadata,
                 "sourceType": "config",
                 "isDeletable": False,
+                "isInTrashbin": False,
                 **validate_result,
             }
         )
@@ -216,6 +229,7 @@ def _load_all_file_access_points(is_include_permission: bool = True):
                 "metadata": metadata,
                 "sourceType": "database",
                 "isDeletable": True,
+                "isInTrashbin": item.get("isInTrashbin") is True,
                 **validate_result,
             }
         )
@@ -755,7 +769,8 @@ def register_fap_smb_external_routes(app, sock, make_json_response, validate_aut
         metadata = body.get("metadata") if isinstance(body.get("metadata"), dict) else {}
         normalized_metadata = _normalize_metadata(metadata)
         create_result = upsert_db_file_access_point("", name, normalized_metadata)
-        return make_json_response(0, data=create_result)
+        created_item = _find_file_access_point_by_id(create_result["fileAccessPointId"])
+        return make_json_response(0, data={**create_result, "item": created_item})
 
     @app.post("/fap-smb-external/update")
     def file_access_point_update():
@@ -772,7 +787,29 @@ def register_fap_smb_external_routes(app, sock, make_json_response, validate_aut
         normalized_metadata = _normalize_metadata(metadata)
         update_result = upsert_db_file_access_point(file_access_point_id, name, normalized_metadata)
         smb_connection_manager.disconnect(file_access_point_id, normalized_metadata)
-        return make_json_response(0, data=update_result)
+        updated_item = _find_file_access_point_by_id(file_access_point_id)
+        return make_json_response(0, data={**update_result, "item": updated_item})
+
+    @app.post("/fap-smb-external/trashbin/update")
+    def file_access_point_trashbin_update():
+        if not has_request_permission("W"):
+            return make_json_response(-1, message="write permission required"), 403
+        body = request.get_json(silent=True) or {}
+        file_access_point_id = _to_text(body.get("fileAccessPointId"))
+        if not file_access_point_id:
+            return make_json_response(-1, message="fileAccessPointId is required"), 400
+        if file_access_point_id.startswith("config:"):
+            return make_json_response(-1, message="config file access point cannot be moved to trashbin"), 400
+        is_in_trashbin = body.get("isInTrashbin") is True
+        current_item = _find_file_access_point_by_id(file_access_point_id)
+        if current_item:
+            smb_connection_manager.disconnect(file_access_point_id, current_item["metadata"])
+        try:
+            update_result = update_db_file_access_point_trashbin(file_access_point_id, is_in_trashbin)
+            updated_item = _find_file_access_point_by_id(file_access_point_id)
+            return make_json_response(0, data={**update_result, "item": updated_item})
+        except Exception as error:
+            return make_json_response(-1, message=str(error)), 400
 
     @app.post("/fap-smb-external/delete")
     def file_access_point_delete():

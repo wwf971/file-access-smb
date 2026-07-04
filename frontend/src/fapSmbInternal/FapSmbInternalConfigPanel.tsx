@@ -1,12 +1,28 @@
 import { useEffect, useState } from 'react'
 import { observer } from 'mobx-react-lite'
-import { KeyValues, MetadataKeyValues, SpinningCircle } from '@wwf971/react-comp-misc'
+import { KeyValues, MessageBar, MetadataKeyValues } from '@wwf971/react-comp-misc'
 import { fapSmbInternalStore, getFapSmbInternalSourceLabel } from '../store/fapSmbInternalStore'
 
 type MetadataRow = {
   id: string
   key: string
   value: string
+}
+
+type MessageState = {
+  status: 'idle' | 'loading' | 'success' | 'error'
+  messageText: string
+}
+
+const buildMetadataObjectFromRows = (rows: MetadataRow[]) => {
+  const metadataObject: Record<string, string> = {}
+  rows.forEach((row) => {
+    const key = String(row.key || '').trim()
+    if (key) {
+      metadataObject[key] = String(row.value || '')
+    }
+  })
+  return metadataObject
 }
 
 const FapSmbInternalConfigPanel = observer(() => {
@@ -17,7 +33,7 @@ const FapSmbInternalConfigPanel = observer(() => {
   const [fileAccessPointSmbExternalValue, setFileAccessPointSmbExternalValue] = useState('')
   const [metadataRows, setMetadataRows] = useState<MetadataRow[]>([])
   const [selectedMetadataTag, setSelectedMetadataTag] = useState<string | null>(null)
-  const [messageState, setMessageState] = useState({ status: 'idle', messageText: '' })
+  const [messageState, setMessageState] = useState<MessageState>({ status: 'idle', messageText: '' })
 
   useEffect(() => {
     if (!item) {
@@ -50,20 +66,27 @@ const FapSmbInternalConfigPanel = observer(() => {
   const isEditable = item.isDeletable && canWrite
   const selectedRowIndex = selectedMetadataTag ? metadataRows.findIndex((row) => row.id === selectedMetadataTag) : -1
 
-  const buildMetadataObject = () => {
-    const metadataObject: Record<string, string> = {}
-    metadataRows.forEach((row) => {
-      const key = String(row.key || '').trim()
-      if (key) {
-        metadataObject[key] = String(row.value || '')
-      }
-    })
-    return metadataObject
-  }
-
   const buildFileAccessPointSmbExternalInfo = () => {
     const value = String(fileAccessPointSmbExternalValue || '').trim()
     return fileAccessPointSmbExternalMode === 'name' ? { name: value } : { id: value }
+  }
+
+  const requestSaveMetadataRows = async (nextRows: MetadataRow[]) => {
+    const result = await fapSmbInternalStore.requestUpdateCurrent(
+      name,
+      pathRoot,
+      buildFileAccessPointSmbExternalInfo(),
+      buildMetadataObjectFromRows(nextRows),
+    )
+    setMessageState({
+      status: result?.isSuccess ? 'success' : 'error',
+      messageText: result?.messageText || '',
+    })
+    if (result?.isSuccess) {
+      setMetadataRows(nextRows)
+      return { code: 0, message: result.messageText || 'saved' }
+    }
+    return { code: -1, message: result?.messageText || 'save failed' }
   }
 
   return (
@@ -71,20 +94,21 @@ const FapSmbInternalConfigPanel = observer(() => {
       <div className="panel-title">
         SMB Internal Config {item.name} [{getFapSmbInternalSourceLabel(item)}]
       </div>
-      <div className={`frontend-message-bar status-${messageState.messageText ? messageState.status : 'empty'}`}>
-        {messageState.status === 'loading' && messageState.messageText ? <SpinningCircle width={13} height={13} /> : null}
-        <div className="frontend-message-content">
-          <span className={messageState.messageText ? '' : 'frontend-message-empty'}>{messageState.messageText || '(NO MESSAGE)'}</span>
-          <button
-            type="button"
-            className="frontend-message-dismiss-btn"
-            onClick={() => setMessageState({ status: 'idle', messageText: '' })}
-            disabled={messageState.status === 'loading' || !messageState.messageText}
-          >
-            Dismiss
-          </button>
-        </div>
-      </div>
+      <MessageBar
+        data={{
+          messageState,
+          idleText: 'ready',
+        }}
+        config={{
+          heightSize: 'sm',
+          isOneLine: false,
+        }}
+        onEvent={(eventType) => {
+          if (eventType === 'dismissMessageRequest') {
+            setMessageState({ status: 'idle', messageText: '' })
+          }
+        }}
+      />
       <div className="kv-wrap">
         <KeyValues
           data={[
@@ -147,57 +171,90 @@ const FapSmbInternalConfigPanel = observer(() => {
         config={{
           isLocked: isPanelLocked,
           isEditable,
+          isMessageVisible: false,
         }}
         onEvent={async (eventType, eventData) => {
           if (eventType === 'selectedRowIdChange') {
             if (eventData.selectedRowId !== null) {
-              setSelectedMetadataTag(eventData.selectedRowId)
+              setSelectedMetadataTag(String(eventData.selectedRowId))
             }
             return
           }
           if (eventType === 'cellUpdate') {
             const { rowId, field, nextValue } = eventData
-            setMetadataRows((prev) => prev.map((row) => {
-              if (row.id !== rowId) return row
-              return field === 'key' ? { ...row, key: nextValue } : { ...row, value: nextValue }
-            }))
-            return { code: 0 }
+            const normalizedRowId = String(rowId || '')
+            const normalizedField = String(field || '')
+            const normalizedNextValue = String(nextValue ?? '')
+            const nextRows = metadataRows.map((row) => {
+              if (row.id !== normalizedRowId) return row
+              return normalizedField === 'key' ? { ...row, key: normalizedNextValue } : { ...row, value: normalizedNextValue }
+            })
+            return requestSaveMetadataRows(nextRows)
           }
           if (eventType === 'addAtEnd') {
             const nextId = `meta_${Date.now()}`
-            setMetadataRows((prev) => [...prev, { id: nextId, key: 'new_key', value: '' }])
-            setSelectedMetadataTag(nextId)
+            const nextRows = [...metadataRows, { id: nextId, key: 'new_key', value: '' }]
+            const result = await requestSaveMetadataRows(nextRows)
+            if (result.code === 0) {
+              setSelectedMetadataTag(nextId)
+            }
+            return
+          }
+          if (eventType === 'addAbove') {
+            if (!selectedMetadataTag) return
+            const selectedIndex = metadataRows.findIndex((row) => row.id === selectedMetadataTag)
+            if (selectedIndex < 0) return
+            const nextId = `meta_${Date.now()}`
+            const nextRows = [...metadataRows]
+            nextRows.splice(selectedIndex, 0, { id: nextId, key: 'new_key', value: '' })
+            const result = await requestSaveMetadataRows(nextRows)
+            if (result.code === 0) {
+              setSelectedMetadataTag(nextId)
+            }
+            return
+          }
+          if (eventType === 'addBelow') {
+            if (!selectedMetadataTag) return
+            const selectedIndex = metadataRows.findIndex((row) => row.id === selectedMetadataTag)
+            if (selectedIndex < 0) return
+            const nextId = `meta_${Date.now()}`
+            const nextRows = [...metadataRows]
+            nextRows.splice(selectedIndex + 1, 0, { id: nextId, key: 'new_key', value: '' })
+            const result = await requestSaveMetadataRows(nextRows)
+            if (result.code === 0) {
+              setSelectedMetadataTag(nextId)
+            }
             return
           }
           if (eventType === 'moveUp') {
-            setMetadataRows((prev) => {
-              if (selectedRowIndex <= 0) return prev
-              const nextRows = [...prev]
-              const [row] = nextRows.splice(selectedRowIndex, 1)
-              nextRows.splice(selectedRowIndex - 1, 0, row)
-              return nextRows
-            })
+            if (selectedRowIndex <= 0) return
+            const nextRows = [...metadataRows]
+            const [row] = nextRows.splice(selectedRowIndex, 1)
+            nextRows.splice(selectedRowIndex - 1, 0, row)
+            await requestSaveMetadataRows(nextRows)
             return
           }
           if (eventType === 'moveDown') {
-            setMetadataRows((prev) => {
-              if (selectedRowIndex < 0 || selectedRowIndex >= prev.length - 1) return prev
-              const nextRows = [...prev]
-              const [row] = nextRows.splice(selectedRowIndex, 1)
-              nextRows.splice(selectedRowIndex + 1, 0, row)
-              return nextRows
-            })
+            if (selectedRowIndex < 0 || selectedRowIndex >= metadataRows.length - 1) return
+            const nextRows = [...metadataRows]
+            const [row] = nextRows.splice(selectedRowIndex, 1)
+            nextRows.splice(selectedRowIndex + 1, 0, row)
+            await requestSaveMetadataRows(nextRows)
             return
           }
           if (eventType === 'delete') {
             if (selectedMetadataTag) {
-              setMetadataRows((prev) => prev.filter((row) => row.id !== selectedMetadataTag))
-              setSelectedMetadataTag(null)
+              const nextRows = metadataRows.filter((row) => row.id !== selectedMetadataTag)
+              const result = await requestSaveMetadataRows(nextRows)
+              if (result.code === 0) {
+                setSelectedMetadataTag(null)
+              }
             }
             return
           }
           if (eventType === 'messageStateChange') {
-            setMessageState(eventData.messageState)
+            const nextMessageState = eventData.messageState as MessageState
+            setMessageState(nextMessageState)
             return
           }
           if (eventType === 'messageDismiss') {
@@ -215,7 +272,7 @@ const FapSmbInternalConfigPanel = observer(() => {
               name,
               pathRoot,
               buildFileAccessPointSmbExternalInfo(),
-              buildMetadataObject(),
+              buildMetadataObjectFromRows(metadataRows),
             )
             setMessageState({
               status: result?.isSuccess ? 'success' : 'error',
@@ -223,7 +280,7 @@ const FapSmbInternalConfigPanel = observer(() => {
             })
           }}
         >
-          save metadata
+          save config
         </button>
         <button
           type="button"

@@ -1,7 +1,7 @@
 import { makeAutoObservable, runInAction } from 'mobx'
 import { resolveApiUrl, withAuthQuery } from '../../publicPath'
 import { requestAuthenticatedJson, requestAuthenticatedBlob } from '../../apiRequest'
-import { authStore } from './authStore'
+import { authStore } from './appStore'
 import {
   createSmbFolderExplorerState,
   type SmbFolderExplorerMessageState,
@@ -12,6 +12,7 @@ export type FapSmbExternalItem = {
   name: string
   sourceType: 'config' | 'database'
   isDeletable: boolean
+  isInTrashbin: boolean
   permission: string
   metadata: {
     host: string
@@ -120,12 +121,16 @@ export class FapSmbExternalStore {
   isSaving = false
   isDeleting = false
   isChecking = false
+  isRenaming = false
   isZipRunning = false
   isCreatingNewFile = false
   errorText = ''
   items: FapSmbExternalItem[] = []
   selectedId = ''
   selectedPanel: 'config' | 'explore' = 'config'
+  renameEditId = ''
+  renameSurfaceText = ''
+  renameDraftText = ''
   exploreStateByFileAccessPointId: Record<string, ExploreState> = {}
   zipTaskId = ''
   zipLatestLogText = ''
@@ -134,6 +139,7 @@ export class FapSmbExternalStore {
   zipStatusPollingTimer: null | number = null
   currentUploadTaskId = ''
   uploadTaskById: Record<string, UploadTaskState> = {}
+  actionButtonGroupScrollLeft = 0
   isTextEditorOpen = false
   isTextEditorLoading = false
   isTextEditorSaving = false
@@ -188,6 +194,7 @@ export class FapSmbExternalStore {
   createExploreState(): ExploreState {
     return {
       ...createSmbFolderExplorerState('/'),
+      items: [],
       path: '/',
       editingRowId: null,
       editingName: '',
@@ -468,55 +475,39 @@ export class FapSmbExternalStore {
     formData.append('uploadName', uploadName)
     formData.append('file', uploadItem.file, uploadItem.fileName)
     const authToken = String(await authStore.getServiceToken() || '')
-    const url = withAuthQuery(resolveApiUrl('/fap-smb-external/explore/upload'), authToken)
-    return new Promise<Record<string, unknown>>((resolve, reject) => {
-      const xhr = new XMLHttpRequest()
-      xhr.open('POST', url)
-      xhr.withCredentials = true
-      const authHeaders = authStore.getAuthHeadersForToken(authToken) as Record<string, string>
-      Object.entries(authHeaders).forEach(([key, value]) => {
-        xhr.setRequestHeader(key, value)
-      })
-      if (authToken) {
-        xhr.setRequestHeader('X-Auth-Token', authToken)
-      }
-      xhr.upload.onprogress = (event) => {
-        if (!event.lengthComputable) {
-          return
-        }
-        const nextPercent = Math.max(0, Math.min(100, Math.floor((event.loaded / event.total) * 100)))
-        runInAction(() => {
-          uploadItem.progressPercent = nextPercent
-          uploadItem.isBackendProcessing = nextPercent >= 100
-        })
-      }
-      xhr.onerror = () => {
-        reject(new Error('upload request failed'))
-      }
-      xhr.onabort = () => {
-        reject(new Error('upload request aborted'))
-      }
-      xhr.onload = () => {
-        let responseBody: { code?: number, data?: Record<string, unknown>, message?: string }
-        try {
-          responseBody = JSON.parse(String(xhr.responseText || '{}'))
-        } catch (error: unknown) {
-          reject(new Error(`backend response is not JSON: ${String(error)}`))
-          return
-        }
-        if (xhr.status === 401) {
-          authStore.clearSessionOnUnauthorized()
-          reject(new Error(responseBody.message || 'unauthorized'))
-          return
-        }
-        if (xhr.status < 200 || xhr.status >= 300 || Number(responseBody.code || 0) < 0) {
-          reject(new Error(responseBody.message || `request failed: ${xhr.status}`))
-          return
-        }
-        resolve(responseBody.data || {})
-      }
-      xhr.send(formData)
+    if (authToken) {
+      formData.append('authToken', authToken)
+    }
+    const url = resolveApiUrl('/fap-smb-external/explore/upload')
+    runInAction(() => {
+      uploadItem.progressPercent = 100
+      uploadItem.isBackendProcessing = true
     })
+    const response = await fetch(url, {
+      method: 'POST',
+      body: formData,
+      credentials: 'omit',
+      cache: 'no-store',
+    })
+    const responseText = await response.text()
+    let responseBody: { code?: number, data?: Record<string, unknown>, message?: string }
+    try {
+      responseBody = JSON.parse(responseText || '{}')
+    } catch (error: unknown) {
+      const previewText = responseText.slice(0, 120).replace(/\s+/g, ' ')
+      throw Object.assign(
+        new Error(`backend response is not JSON (status ${response.status}): ${previewText || String(error)}`),
+        { cause: error },
+      )
+    }
+    if (response.status === 401) {
+      authStore.clearSessionOnUnauthorized()
+      throw new Error(responseBody.message || 'unauthorized')
+    }
+    if (!response.ok || Number(responseBody.code || 0) < 0) {
+      throw new Error(responseBody.message || `request failed: ${response.status}`)
+    }
+    return responseBody.data || {}
   }
 
   setTextEditorContent(content: string) {
@@ -548,6 +539,33 @@ export class FapSmbExternalStore {
   setSelected(id: string, panel: 'config' | 'explore') {
     this.selectedId = id
     this.selectedPanel = panel
+  }
+
+  setActionButtonGroupScrollLeft(scrollLeft: number) {
+    this.actionButtonGroupScrollLeft = Math.max(0, scrollLeft)
+  }
+
+  upsertItem(item: FapSmbExternalItem) {
+    const itemId = String(item.fileAccessPointId || '')
+    if (!itemId) {
+      return
+    }
+    const existingIndex = this.items.findIndex((entry) => entry.fileAccessPointId === itemId)
+    if (existingIndex >= 0) {
+      Object.assign(this.items[existingIndex], item)
+      return
+    }
+    this.items.push(item)
+  }
+
+  removeItem(fileAccessPointId: string) {
+    const normalizedId = String(fileAccessPointId || '')
+    this.items = this.items.filter((item) => item.fileAccessPointId !== normalizedId)
+    delete this.exploreStateByFileAccessPointId[normalizedId]
+    if (this.selectedId === normalizedId) {
+      this.selectedId = this.items[0]?.fileAccessPointId || ''
+      this.selectedPanel = 'config'
+    }
   }
 
   async requestLoadList() {
@@ -601,7 +619,7 @@ export class FapSmbExternalStore {
       this.isSaving = true
     })
     try {
-      await requestAuthenticatedJson('/fap-smb-external/create', {
+      const data = await requestAuthenticatedJson('/fap-smb-external/create', {
         method: 'POST',
         body: JSON.stringify({
           name: `smb_${Date.now()}`,
@@ -614,12 +632,21 @@ export class FapSmbExternalStore {
           },
         }),
       })
-      await this.requestLoadList()
-      const created = this.items[this.items.length - 1]
+      const createdItem = data.item as FapSmbExternalItem | undefined
+      const createdId = String(data.fileAccessPointId || createdItem?.fileAccessPointId || '')
+      if (createdItem) {
+        runInAction(() => {
+          this.upsertItem(createdItem)
+          this.getExploreState(createdItem.fileAccessPointId)
+        })
+      } else {
+        await this.requestLoadList()
+      }
+      const created = this.items.find((item) => item.fileAccessPointId === createdId) || this.items[this.items.length - 1]
       if (created) {
         this.setSelected(created.fileAccessPointId, 'config')
       }
-      return { isSuccess: true, messageText: 'created' }
+      return { isSuccess: true, messageText: 'created', fileAccessPointId: created?.fileAccessPointId || createdId }
     } catch (error: unknown) {
       runInAction(() => {
         this.errorText = String(error)
@@ -643,7 +670,7 @@ export class FapSmbExternalStore {
       this.isSaving = true
     })
     try {
-      await requestAuthenticatedJson('/fap-smb-external/update', {
+      const data = await requestAuthenticatedJson('/fap-smb-external/update', {
         method: 'POST',
         body: JSON.stringify({
           fileAccessPointId: this.selectedItem.fileAccessPointId,
@@ -651,7 +678,11 @@ export class FapSmbExternalStore {
           metadata,
         }),
       })
-      await this.requestLoadList()
+      if (data.item) {
+        runInAction(() => {
+          this.upsertItem(data.item as FapSmbExternalItem)
+        })
+      }
       return { isSuccess: true, messageText: 'saved' }
     } catch (error: unknown) {
       runInAction(() => {
@@ -665,28 +696,179 @@ export class FapSmbExternalStore {
     }
   }
 
+  startRename(fileAccessPointId: string, surfaceText = 'title') {
+    const item = this.items.find((entry) => entry.fileAccessPointId === fileAccessPointId)
+    if (!item || item.sourceType === 'config' || item.isInTrashbin) {
+      return
+    }
+    this.renameEditId = item.fileAccessPointId
+    this.renameSurfaceText = surfaceText
+    this.renameDraftText = item.name
+  }
+
+  cancelRename() {
+    this.renameEditId = ''
+    this.renameSurfaceText = ''
+    this.renameDraftText = ''
+  }
+
+  async submitRename(fileAccessPointId: string, nextNameRaw?: string) {
+    const item = this.items.find((entry) => entry.fileAccessPointId === fileAccessPointId)
+    if (!this.canWrite || !item || item.sourceType === 'config' || item.isInTrashbin) {
+      this.cancelRename()
+      return { isSuccess: false, messageText: 'rename is not allowed' }
+    }
+    if (this.isRenaming) {
+      return { isSuccess: false, messageText: 'rename is in progress' }
+    }
+    const nextName = String(nextNameRaw ?? this.renameDraftText).trim()
+    if (!nextName || nextName === item.name) {
+      this.cancelRename()
+      return { isSuccess: true, messageText: 'rename cancelled' }
+    }
+    runInAction(() => {
+      this.isRenaming = true
+      this.errorText = ''
+    })
+    try {
+      const data = await requestAuthenticatedJson('/fap-smb-external/update', {
+        method: 'POST',
+        body: JSON.stringify({
+          fileAccessPointId: item.fileAccessPointId,
+          name: nextName,
+          metadata: item.metadata,
+        }),
+      })
+      runInAction(() => {
+        if (data.item) {
+          this.upsertItem(data.item as FapSmbExternalItem)
+        }
+        this.cancelRename()
+      })
+      return { isSuccess: true, messageText: 'renamed' }
+    } catch (error: unknown) {
+      runInAction(() => {
+        this.errorText = String(error)
+      })
+      return { isSuccess: false, messageText: String(error) }
+    } finally {
+      runInAction(() => {
+        this.isRenaming = false
+      })
+    }
+  }
+
   async requestDeleteCurrent() {
+    return this.requestDeletePermanent(this.selectedItem?.fileAccessPointId || '')
+  }
+
+  async requestMoveToTrashbin(fileAccessPointId: string) {
     if (!this.canWrite) {
       return { isSuccess: false, messageText: 'write permission required' }
     }
-    if (this.isDeleting || !this.selectedItem) {
+    const normalizedId = String(fileAccessPointId || '')
+    const item = this.items.find((entry) => entry.fileAccessPointId === normalizedId)
+    if (this.isDeleting || !item) {
       return { isSuccess: false, messageText: 'busy or no selection' }
+    }
+    if (item.sourceType === 'config') {
+      return { isSuccess: false, messageText: 'config file access point cannot be moved to trashbin' }
     }
     runInAction(() => {
       this.isDeleting = true
     })
     try {
-      const deletingId = this.selectedItem.fileAccessPointId
+      const data = await requestAuthenticatedJson('/fap-smb-external/trashbin/update', {
+        method: 'POST',
+        body: JSON.stringify({
+          fileAccessPointId: normalizedId,
+          isInTrashbin: true,
+        }),
+      })
+      if (data.item) {
+        runInAction(() => {
+          this.upsertItem(data.item as FapSmbExternalItem)
+        })
+      }
+      return { isSuccess: true, messageText: 'moved to trashbin' }
+    } catch (error: unknown) {
+      runInAction(() => {
+        this.errorText = String(error)
+      })
+      return { isSuccess: false, messageText: String(error) }
+    } finally {
+      runInAction(() => {
+        this.isDeleting = false
+      })
+    }
+  }
+
+  async requestRestoreFromTrashbin(fileAccessPointId: string) {
+    if (!this.canWrite) {
+      return { isSuccess: false, messageText: 'write permission required' }
+    }
+    const normalizedId = String(fileAccessPointId || '')
+    const item = this.items.find((entry) => entry.fileAccessPointId === normalizedId)
+    if (this.isDeleting || !item) {
+      return { isSuccess: false, messageText: 'busy or no selection' }
+    }
+    if (item.sourceType === 'config') {
+      return { isSuccess: false, messageText: 'config file access point cannot be restored' }
+    }
+    runInAction(() => {
+      this.isDeleting = true
+    })
+    try {
+      const data = await requestAuthenticatedJson('/fap-smb-external/trashbin/update', {
+        method: 'POST',
+        body: JSON.stringify({
+          fileAccessPointId: normalizedId,
+          isInTrashbin: false,
+        }),
+      })
+      if (data.item) {
+        runInAction(() => {
+          this.upsertItem(data.item as FapSmbExternalItem)
+        })
+      }
+      return { isSuccess: true, messageText: 'restored' }
+    } catch (error: unknown) {
+      runInAction(() => {
+        this.errorText = String(error)
+      })
+      return { isSuccess: false, messageText: String(error) }
+    } finally {
+      runInAction(() => {
+        this.isDeleting = false
+      })
+    }
+  }
+
+  async requestDeletePermanent(fileAccessPointId: string) {
+    if (!this.canWrite) {
+      return { isSuccess: false, messageText: 'write permission required' }
+    }
+    const normalizedId = String(fileAccessPointId || '')
+    const item = this.items.find((entry) => entry.fileAccessPointId === normalizedId)
+    if (this.isDeleting || !item) {
+      return { isSuccess: false, messageText: 'busy or no selection' }
+    }
+    if (item.sourceType === 'config') {
+      return { isSuccess: false, messageText: 'config file access point cannot be deleted' }
+    }
+    runInAction(() => {
+      this.isDeleting = true
+    })
+    try {
       await requestAuthenticatedJson('/fap-smb-external/delete', {
         method: 'POST',
         body: JSON.stringify({
-          fileAccessPointId: deletingId,
+          fileAccessPointId: normalizedId,
         }),
       })
-      await this.requestLoadList()
-      if (this.selectedId === deletingId) {
-        this.selectedId = this.items[0]?.fileAccessPointId || ''
-      }
+      runInAction(() => {
+        this.removeItem(normalizedId)
+      })
       return { isSuccess: true, messageText: 'deleted' }
     } catch (error: unknown) {
       runInAction(() => {

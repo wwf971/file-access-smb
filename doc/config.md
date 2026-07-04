@@ -14,7 +14,7 @@ Parse rule:
 Key sections:
 
 - `auth`: auth mode, login users for internal mode, and auth-jwt endpoint for external mode
-- `config_databases`: PostgreSQL targets
+- `config_dbs`: PostgreSQL targets. `config_databases` is also accepted as a legacy alias and is normalized to `config_dbs`.
 - `file_access_point_smb_external`: static SMB external file access points loaded from local config
 - `file_access_point_smb_internal`: static SMB internal file access points loaded from local config
 
@@ -48,10 +48,10 @@ auth:
 
 `auth.type: "@wwf971/auth-jwt"` makes the backend use auth-jwt for login and token verification. The service still keeps its own `R` and `W` permission checks. For now, externally verified users receive `default_permission`. The service permission fields describe the intended auth-jwt service permission mapping.
 
-`config_databases` example:
+`config_dbs` example:
 
 ```yaml
-config_databases:
+config_dbs:
   raspi5:
     ip: 192.168.0.5
     port: 5432

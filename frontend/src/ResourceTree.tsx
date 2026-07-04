@@ -1,10 +1,18 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { observer } from 'mobx-react-lite'
-import { TreeView } from '@wwf971/react-comp-misc'
+import { MenuComp, SpinningCircle, TreeView } from '@wwf971/react-comp-misc'
 import { appStore, PAGE_KEY } from './store/appStore'
 import { fapSmbExternalStore } from './store/fapSmbExternalStore'
 import { fapSmbInternalStore, getFapSmbInternalSourceLabel } from './store/fapSmbInternalStore'
 import { taskStore } from './store/taskStore'
+
+type ContextMenuState = {
+  fileAccessPointId: string
+  position: {
+    x: number
+    y: number
+  }
+} | null
 
 const ResourceTree = observer(() => {
   const TreeViewComp = TreeView as any
@@ -13,6 +21,7 @@ const ResourceTree = observer(() => {
     fapSmbExternal: true,
     fapSmbInternal: true,
   })
+  const [contextMenuState, setContextMenuState] = useState<ContextMenuState>(null)
 
   const treeData = useMemo(() => {
     const itemDataById: Record<string, any> = {
@@ -89,14 +98,18 @@ const ResourceTree = observer(() => {
     }
     fapSmbExternalStore.items.forEach((item) => {
       const sourceText = item.sourceType === 'config' ? 'CONFIG' : 'DB'
+      const trashText = item.isInTrashbin ? ' [trashbin]' : ''
       itemDataById[`fapSmbExternal:${item.fileAccessPointId}`] = {
         id: `fapSmbExternal:${item.fileAccessPointId}`,
-        text: `${item.name} [${sourceText}]`,
+        text: `${item.name} [${sourceText}]${trashText}`,
         isLeaf: false,
         isExpanded: expandedById[`fapSmbExternal:${item.fileAccessPointId}`] === true,
         childrenIds: [`fapSmbExternal:${item.fileAccessPointId}:config`, `fapSmbExternal:${item.fileAccessPointId}:explore`],
         childrenLoadState: 'loaded',
         fileAccessPointId: item.fileAccessPointId,
+        sourceType: item.sourceType,
+        isInTrashbin: item.isInTrashbin,
+        isFapSmbExternalItem: true,
       }
       itemDataById[`fapSmbExternal:${item.fileAccessPointId}:config`] = {
         id: `fapSmbExternal:${item.fileAccessPointId}:config`,
@@ -169,6 +182,7 @@ const ResourceTree = observer(() => {
   ])
 
   return (
+    <>
     <TreeViewComp
       data={{
         itemRootIds: treeData.rootItemIds,
@@ -193,6 +207,14 @@ const ResourceTree = observer(() => {
             ? `fapSmbExternal:${fapSmbExternalStore.selectedId}:${fapSmbExternalStore.selectedPanel}`
             : 'fapSmbExternal',
       }}
+      config={{
+        getItemComp: (itemData: any) => {
+          if (itemData?.isFapSmbExternalItem) {
+            return FapSmbExternalTreeItem
+          }
+          return null
+        },
+      }}
       onEvent={async (eventType: string, eventData: any) => {
         if (eventType === 'toggleExpand') {
           const itemId = String(eventData?.itemId || '')
@@ -203,7 +225,30 @@ const ResourceTree = observer(() => {
           }))
           return { code: 0 }
         }
+        if (eventType === 'itemContextMenu') {
+          const itemData = eventData?.itemData
+          const event = eventData?.event as MouseEvent
+          if (!itemData?.isFapSmbExternalItem || !event) {
+            setContextMenuState(null)
+            return { code: 0 }
+          }
+          const fileAccessPointId = String(itemData.fileAccessPointId || '')
+          if (!fileAccessPointId) {
+            setContextMenuState(null)
+            return { code: 0 }
+          }
+          appStore.selectFapSmbExternal(fileAccessPointId, 'config')
+          setContextMenuState({
+            fileAccessPointId,
+            position: {
+              x: event.clientX,
+              y: event.clientY,
+            },
+          })
+          return { code: 0 }
+        }
         if (eventType !== 'itemClick') return { code: 0 }
+        setContextMenuState(null)
         const itemId = String(eventData?.itemId || '')
         const itemData = eventData?.itemData
         if (itemId === 'service' || itemId === 'service:metadata') {
@@ -245,6 +290,140 @@ const ResourceTree = observer(() => {
         return { code: 0 }
       }}
     />
+    {contextMenuState ? (
+      <MenuComp
+        data={{
+          items: [
+            {
+              id: 'rename',
+              label: 'Rename',
+              isDisabled: (
+                !fapSmbExternalStore.canWrite
+                || fapSmbExternalStore.isRenaming
+                || fapSmbExternalStore.items.find((item) => item.fileAccessPointId === contextMenuState.fileAccessPointId)?.sourceType === 'config'
+                || fapSmbExternalStore.items.find((item) => item.fileAccessPointId === contextMenuState.fileAccessPointId)?.isInTrashbin === true
+              ),
+            },
+            {
+              id: 'delete-to-trashbin',
+              label: 'Delete to Trashbin',
+              isDisabled: (
+                !fapSmbExternalStore.canWrite
+                || fapSmbExternalStore.isDeleting
+                || fapSmbExternalStore.items.find((item) => item.fileAccessPointId === contextMenuState.fileAccessPointId)?.sourceType === 'config'
+                || fapSmbExternalStore.items.find((item) => item.fileAccessPointId === contextMenuState.fileAccessPointId)?.isInTrashbin === true
+              ),
+            },
+            {
+              id: 'restore-from-trashbin',
+              label: 'Restore from Trashbin',
+              isDisabled: (
+                !fapSmbExternalStore.canWrite
+                || fapSmbExternalStore.isDeleting
+                || fapSmbExternalStore.items.find((item) => item.fileAccessPointId === contextMenuState.fileAccessPointId)?.sourceType === 'config'
+                || fapSmbExternalStore.items.find((item) => item.fileAccessPointId === contextMenuState.fileAccessPointId)?.isInTrashbin !== true
+              ),
+            },
+            {
+              id: 'delete-permanently',
+              label: 'Delete Permanently',
+              isDisabled: (
+                !fapSmbExternalStore.canWrite
+                || fapSmbExternalStore.isDeleting
+                || fapSmbExternalStore.items.find((item) => item.fileAccessPointId === contextMenuState.fileAccessPointId)?.sourceType === 'config'
+              ),
+            },
+          ],
+        }}
+        config={{
+          posOpen: contextMenuState.position,
+          minWidth: 120,
+        }}
+        onEvent={(eventType: string, eventData: any) => {
+          if (eventType === 'closeRequest' || eventType === 'backdropClick') {
+            setContextMenuState(null)
+            return
+          }
+          if (eventType === 'itemClick') {
+            const fileAccessPointId = contextMenuState.fileAccessPointId
+            setContextMenuState(null)
+            if (eventData?.itemId === 'rename') {
+              fapSmbExternalStore.startRename(fileAccessPointId, 'tree')
+            }
+            if (eventData?.itemId === 'delete-to-trashbin') {
+              fapSmbExternalStore.requestMoveToTrashbin(fileAccessPointId)
+            }
+            if (eventData?.itemId === 'restore-from-trashbin') {
+              fapSmbExternalStore.requestRestoreFromTrashbin(fileAccessPointId)
+            }
+            if (eventData?.itemId === 'delete-permanently') {
+              fapSmbExternalStore.requestDeletePermanent(fileAccessPointId)
+            }
+          }
+        }}
+      />
+    ) : null}
+    </>
+  )
+})
+
+const FapSmbExternalTreeItem = observer(({ itemData }: { itemData: any }) => {
+  const editRef = useRef<HTMLSpanElement | null>(null)
+  const fileAccessPointId = String(itemData?.fileAccessPointId || '')
+  const sourceType = String(itemData?.sourceType || '')
+  const isInTrashbin = itemData?.isInTrashbin === true
+  const item = fapSmbExternalStore.items.find((entry) => entry.fileAccessPointId === fileAccessPointId)
+  const isEditing = (
+    fapSmbExternalStore.renameEditId === fileAccessPointId
+    && fapSmbExternalStore.renameSurfaceText === 'tree'
+  )
+
+  useEffect(() => {
+    if (!isEditing) {
+      return
+    }
+    const element = editRef.current
+    if (!element) {
+      return
+    }
+    element.textContent = fapSmbExternalStore.renameDraftText
+    element.focus()
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    const selection = window.getSelection()
+    selection?.removeAllRanges()
+    selection?.addRange(range)
+  }, [isEditing])
+
+  if (!isEditing) {
+    return <span className="tree-view-text-item">{String(itemData?.text || '')}</span>
+  }
+
+  return (
+    <span className="tree-rename-root" onClick={(event) => event.stopPropagation()}>
+      <span
+        ref={editRef}
+        className="tree-rename-text"
+        contentEditable={!fapSmbExternalStore.isRenaming}
+        suppressContentEditableWarning={true}
+        onBlur={(event) => fapSmbExternalStore.submitRename(fileAccessPointId, event.currentTarget.textContent || '')}
+        onKeyDown={(event: React.KeyboardEvent<HTMLSpanElement>) => {
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            fapSmbExternalStore.cancelRename()
+          }
+          if (event.nativeEvent.isComposing) {
+            return
+          }
+          if (event.key === 'Enter') {
+            event.preventDefault()
+            fapSmbExternalStore.submitRename(fileAccessPointId, event.currentTarget.textContent || '')
+          }
+        }}
+      />
+      <span className="tree-rename-source">[{sourceType === 'config' ? 'CONFIG' : 'DB'}]{isInTrashbin ? ' [trashbin]' : ''}</span>
+      {fapSmbExternalStore.isRenaming && item ? <SpinningCircle width={12} height={12} /> : null}
+    </span>
   )
 })
 

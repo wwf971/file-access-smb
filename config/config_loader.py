@@ -67,11 +67,11 @@ def load_project_config(dir_base: Path):
     local_file_access_point_smb_internal = local_config.get("file_access_point_smb_internal")
     if isinstance(local_file_access_point_smb_internal, dict) and len(local_file_access_point_smb_internal) > 0:
         merged["file_access_point_smb_internal"] = local_file_access_point_smb_internal
-    local_databases = local_config.get("config_databases")
+    local_databases = local_config.get("config_dbs") or local_config.get("config_databases")
     if isinstance(local_databases, dict) and len(local_databases) > 0:
-        merged["config_databases"] = local_databases
-    if not isinstance(merged.get("config_databases"), dict):
-        merged["config_databases"] = {}
+        merged["config_dbs"] = local_databases
+    if not isinstance(merged.get("config_dbs"), dict):
+        merged["config_dbs"] = {}
     if not isinstance(merged.get("file_access_point_smb_external"), dict):
         legacy_file_access_points = merged.get("file_access_points")
         merged["file_access_point_smb_external"] = legacy_file_access_points if isinstance(legacy_file_access_points, dict) else {}

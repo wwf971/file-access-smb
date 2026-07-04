@@ -10,6 +10,7 @@ File access point:
 - `GET /api/fap-smb-external/list`
 - `POST /api/fap-smb-external/create`
 - `POST /api/fap-smb-external/update`
+- `POST /api/fap-smb-external/trashbin/update`
 - `POST /api/fap-smb-external/delete`
 - `GET /api/fap-smb-external/get-by-id`
 - `POST /api/fap-smb-external/get-by-id`
@@ -58,7 +59,8 @@ Notes:
 
 - `create/update` accepts `name` and `metadata`
 - `delete` only supports database source items
-- `fap-smb-external/delete` removes database-backed `smb/external` config only; it does not delete SMB files
+- `fap-smb-external/trashbin/update` accepts `fileAccessPointId` and `isInTrashbin`
+- `fap-smb-external/delete` permanently removes database-backed `smb/external` config only; it does not delete SMB files
 - `connection/check` and `connection/reconnect` require valid metadata
 - `explore/list` args:
   - `fileAccessPointId`

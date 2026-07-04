@@ -221,9 +221,27 @@ const FapSmbExternalUploadFile = observer(() => {
     fapSmbExternalStore.addUploadFiles(files)
   }
 
+  const handleDragOver = (event: React.DragEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+  }
+
+  const handleDrop = (event: React.DragEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+    if (task.isUploading || event.dataTransfer.files.length === 0) {
+      return
+    }
+    addFiles(event.dataTransfer.files)
+  }
+
   return (
     <div className="upload-file-overlay">
-      <div className="upload-file-popup">
+      <div
+        className="upload-file-popup"
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
+      >
         <div className="upload-file-top-row">
           <div className="upload-file-title-wrap">
             <div className="upload-file-title">upload files</div>
@@ -244,14 +262,10 @@ const FapSmbExternalUploadFile = observer(() => {
           className={`upload-file-drop-area ${task.isUploading ? 'is-locked' : ''}`}
           tabIndex={0}
           onDragOver={(event) => {
-            event.preventDefault()
+            handleDragOver(event)
           }}
           onDrop={(event) => {
-            event.preventDefault()
-            if (task.isUploading) {
-              return
-            }
-            addFiles(event.dataTransfer.files)
+            handleDrop(event)
           }}
           onPaste={(event) => {
             if (task.isUploading) {
@@ -260,7 +274,7 @@ const FapSmbExternalUploadFile = observer(() => {
             addFiles(event.clipboardData.files)
           }}
         >
-          <div className="upload-file-drop-title">drop or paste files here</div>
+          <div className="upload-file-drop-title">drop files anywhere in this popup</div>
           <div className="upload-file-drop-subtitle">click the button to choose files with the browser file picker</div>
           <button
             type="button"
