@@ -1,0 +1,38 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+buildscript {
+    
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.13.0'
+        classpath 'com.google.gms:google-services:4.4.4'
+
+        // NOTE: Do not place your application dependencies here; they belong
+        // in the individual module build.gradle files
+    }
+}
+
+apply from: "variables.gradle"
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+// What gradle builds is kept OUTSIDE the app's folder (doc/mobile-capacitor.md, "The Android project"):
+// the development server of the package's doc page watches the repository, and the files a build writes
+// and removes in it would make it reload without end. FILE_REMOTE_ANDROID_BUILD_DIR (the script of the apk
+// sets it), else the temporary folder of the system; one folder per project in it.
+def buildRoot = System.getenv('FILE_REMOTE_ANDROID_BUILD_DIR') ?: new File(System.getProperty('java.io.tmpdir'), 'file-remote-mobile-capacitor-android').path
+allprojects { one ->
+    one.layout.buildDirectory.set(new File(buildRoot, one.path == ':' ? 'root' : one.path.substring(1).replace(':', '/')))
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}

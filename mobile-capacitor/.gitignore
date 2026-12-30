@@ -1,0 +1,10 @@
+# What the app's build makes (../doc/mobile-capacitor.md#what-git-keeps): the libraries, the web build,
+# the apk copied out of the Android build, and where the backend of one deployment is. The Android
+# project keeps its own lists (android/.gitignore, android/app/.gitignore): its build, gradle's state,
+# local.properties, and the copy of dist/ and of capacitor.config.json that `cap sync` puts into it.
+node_modules/
+dist/
+build-apk/
+*.apk
+*.aab
+.env.local

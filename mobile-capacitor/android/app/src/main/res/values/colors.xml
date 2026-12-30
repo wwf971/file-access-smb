@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the background of the page (the colour fd-background of src/device-base.css, light), behind the web
+         view where Capacitor keeps it clear of the system bars, and of the launch -->
+    <color name="file_remote_background">#F5F5F5</color>
+    <!-- the blue of the portal Files (the package's type.yaml: portalList, files) -->
+    <color name="file_remote_blue">#2563EB</color>
+</resources>

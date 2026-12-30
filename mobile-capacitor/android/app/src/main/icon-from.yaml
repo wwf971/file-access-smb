@@ -1,0 +1,18 @@
+# These files come from the icon factory (@icon-factory/README.md) and are written by it: a change
+# of the icon is made there, then given out again (icon_factory.py distribute).
+icon: file-remote
+version: v02_20261228_0218+09
+set: android
+hashByFile:
+  res/mipmap-mdpi/ic_launcher.png: 95552f6c82990b72
+  res/mipmap-mdpi/ic_launcher_round.png: 008f8d234ade848c
+  res/mipmap-hdpi/ic_launcher.png: 667cd8518f14ecc2
+  res/mipmap-hdpi/ic_launcher_round.png: 25da9121bae3e880
+  res/mipmap-xhdpi/ic_launcher.png: 850629af9fcbf4bf
+  res/mipmap-xhdpi/ic_launcher_round.png: 995d82229826699d
+  res/mipmap-xxhdpi/ic_launcher.png: 205febdea0407e13
+  res/mipmap-xxhdpi/ic_launcher_round.png: 706219d91bf73001
+  res/mipmap-xxxhdpi/ic_launcher.png: e5945321bdb3d593
+  res/mipmap-xxxhdpi/ic_launcher_round.png: e3dd5991cdc5c5a1
+  res/drawable/ic_file_remote_foreground.xml: 4d273e8813ca6ef8
+  res/values/ic_launcher_background.xml: 608fe474242268a3

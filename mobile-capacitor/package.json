@@ -1,0 +1,37 @@
+{
+  "name": "file-remote-mobile-capacitor",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "The portal Files of the package file-remote (../package) as an Android app: its React components built by vite as they are, wrapped by Capacitor, signed in to a backend service subsystem, with a native smb client for direct mode. What an app on a phone needs in general (signing in, the storage of the phone as a drive with its engine, the editors of a picture and a film, the base styles) is capacitor-common's. Documented in ../doc/mobile-capacitor.md.",
+  "scripts": {
+    "dev": "vite --port 45284",
+    "build": "vite build",
+    "sync": "vite build && cap sync android",
+    "apk": "sh script-build/apk-build.sh",
+    "test": "node --import ./test-register.mjs --test src/direct/*.test.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.2",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@mui/icons-material": "^7.3.0",
+    "@mui/material": "^7.3.0",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.73.0",
+    "mobx": "^6.16.1",
+    "mobx-react-lite": "^4.1.1",
+    "pdfjs-dist": "^5.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.2",
+    "@vitejs/plugin-react": "^6.3.0",
+    "vite": "^8.3.8"
+  }
+}

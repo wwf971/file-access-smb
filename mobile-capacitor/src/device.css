@@ -1,0 +1,78 @@
+/* What is the app's own of how it looks; the app as the screen of a phone, the sign-in screen and what is
+   asked over the app are capacitor-common's (its style/device.css, imported by main.jsx). The one button
+   of the sign-in screen takes the blue of the portal Files. */
+:root {
+	--cap-device-accent: #2563eb;
+}
+
+/* ---------- the sign-in screen over the desk (FileDevice.jsx: SignInLayer) ---------- */
+
+/* it covers the desk and what lies over it; a second code asked (cap-device-ask) stands over it */
+.file-device-sign-in {
+	position: absolute;
+	inset: 0;
+	z-index: 1900;
+	display: flex;
+	flex-direction: column;
+	overflow: auto;
+	overscroll-behavior: contain;
+	background: var(--color-fd-background);
+	color: var(--color-fd-foreground);
+}
+
+.file-device-sign-in > .cap-device-entry {
+	flex: none;
+	overflow: visible;
+}
+
+.file-device-sign-in-foot {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.4rem 1.4rem 1.6rem;
+	color: var(--color-fd-muted-foreground);
+	font-size: 0.8rem;
+	text-align: center;
+}
+
+.file-device-sign-in-foot .doc-button {
+	min-height: 2.5rem;
+	padding-inline: 1.1rem;
+	font-size: 0.9rem;
+}
+
+/* ---------- the check of direct mode (a build made for it: direct/DirectCheck.jsx) ---------- */
+
+.file-device-check {
+	gap: 0.55rem;
+	padding-top: 1rem;
+}
+
+.file-device-check-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	font-size: 0.78rem;
+}
+
+.file-device-check-step {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.2rem 0.6rem;
+}
+
+.file-device-check-step[data-error] {
+	color: #dc2626;
+}
+
+.file-device-check-ms,
+.file-device-check-detail {
+	color: var(--color-fd-muted-foreground);
+}
+
+.file-device-check-detail {
+	flex-basis: 100%;
+	overflow-wrap: anywhere;
+}

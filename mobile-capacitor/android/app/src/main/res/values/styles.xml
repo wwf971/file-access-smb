@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Base application theme. -->
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+    </style>
+
+    <!-- The theme of the app once started (Capacitor's BridgeActivity sets it). The window behind the
+         web view shows where the web view is kept clear of the system bars: the page's background -->
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+        <item name="android:windowBackground">@color/file_remote_background</item>
+    </style>
+
+    <!-- The launch: the folder of the icon on its blue, on the page's background (Capacitor's template
+         showed its own logo) -->
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/file_remote_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_file_remote_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/file_remote_blue</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>
