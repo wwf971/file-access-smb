@@ -1,0 +1,23 @@
+# the machines agents of file-remote are sent to from this desk (agent_send.py NAME ...), example
+# layer. the machines of this desk go to config.0.yaml (git-ignored).
+#
+# agent_by_name:
+#   {name}:
+#     host:
+#       ssh: user@address            reached with a key, never a password
+#       dir: ~/project/.cache/file-remote-agent     where the agent lies there (its program and its data/)
+#       run_mode: container | process               container: docker, restarted unless stopped
+#       container_name: file-remote-agent
+#       python: python3                             what a process runs on (process)
+#       host_mode: none | ro | rw                   how a container sees its machine, for drives that are
+#                                                   folders of it (ro when absent)
+#     api_port: 45285                               its local api, on the loopback address of its machine
+agent_by_name:
+  example:
+    host:
+      ssh: user@192.0.2.10
+      dir: ~/project/.cache/file-remote-agent
+      run_mode: container
+      container_name: file-remote-agent
+      host_mode: ro
+    api_port: 45285

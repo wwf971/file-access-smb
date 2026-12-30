@@ -1,0 +1,13 @@
+# what the local agent of file-remote runs on (python 3.8 and later)
+# the table, the queue and the bucket, with the credential agentConnect answers
+boto3>=1.34
+PyYAML>=6.0
+# a share asked by smb requests (nothing mounted); brings cryptography, which seals the access of
+# a share for a phone (direct mode)
+smbprotocol>=1.13
+# small pictures of pictures
+pillow>=10.0
+# an ftp and a webdav connection need nothing: the standard library (ftplib, http.client).
+# an nfs connection needs no module of python: the shared library libnfs of the system, loaded with ctypes
+# (debian, ubuntu: apt install libnfs-utils; container/Dockerfile installs it). optional: an agent without
+# it says capability.nfs.isSupported false

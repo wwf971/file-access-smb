@@ -1,10 +1,15 @@
+# what is of one desk or one deployment (config-two-layer.md), and what scripts wrote
 config.0.*
+config_gen.yaml
+product.0.yaml
+*.0.yaml
+generated/
+
+# what a build makes, and the libraries
 node_modules/
-/script/
+__pycache__/
+*.pyc
+.DS_Store
 
-build/*
-deploy/*
-/.runtime/*
-
-**/*.pyc
-**/__pycache__/
+# a python of this desk for the tests and the local stack
+.venv/

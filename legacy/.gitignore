@@ -1,0 +1,10 @@
+config.0.*
+node_modules/
+/script/
+
+build/*
+deploy/*
+/.runtime/*
+
+**/*.pyc
+**/__pycache__/
