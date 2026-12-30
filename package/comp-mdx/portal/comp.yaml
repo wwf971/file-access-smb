@@ -1,0 +1,16 @@
+# The portals of the package file-remote (../../doc/README.md; @react-doc/main/doc_page_impl_portal.md):
+# each a component rendered by the host of a portal in the placement portal, in the whole window,
+# never written as a block. The type file-remote.space declares them (../../type.yaml: portalList).
+compList:
+  # the file access points of the account as a file manager, and its connections (../../doc/files.md)
+  - tagName: FileRemoteFilesPortal
+    entry: ./portal-comp.js
+    export: FileRemoteFilesPortalDefine
+  # the agents, the connections, the file access points and the public links of the account
+  - tagName: FileRemoteManagePortal
+    entry: ./portal-comp.js
+    export: FileRemoteManagePortalDefine
+  # the folder of a public link, for whoever holds it: no account, no sign-in
+  - tagName: FileRemoteSharedPortal
+    entry: ./portal-comp.js
+    export: FileRemoteSharedPortalDefine

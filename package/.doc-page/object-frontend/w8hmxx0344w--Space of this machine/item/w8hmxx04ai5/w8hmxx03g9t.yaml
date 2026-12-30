@@ -1,0 +1,5 @@
+name: Space of this machine
+type: file-remote.space
+description: the agents and drives of the backend service subsystem of this
+  machine (launch-dev file-remote-local)
+metadata: {}

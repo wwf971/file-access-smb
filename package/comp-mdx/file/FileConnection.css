@@ -1,0 +1,466 @@
+/* The looks of the view of the connections (FileConnection.jsx), which the portal Files draws over its desk
+   and the portal Manage as a place of its own. It names the colors of the theme, not the variables of a
+   frame, so it reads the same in both. One face: every value (an address, an account) in the page's own. */
+
+.frc {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	color: var(--mui-palette-text-primary);
+	background: var(--mui-palette-background-default);
+}
+
+.frc-space {
+	flex: 1 1 auto;
+}
+
+.frc-head {
+	display: flex;
+	flex: none;
+	gap: 6px;
+	align-items: center;
+	min-height: 46px;
+	padding: 4px 10px 4px 6px;
+	border-bottom: 1px solid var(--mui-palette-divider);
+}
+
+.frc-head > .frc-title:first-child {
+	margin-left: 8px;
+}
+
+.frc-title {
+	min-width: 0;
+	overflow: hidden;
+	font-size: 15.5px;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.frc-count {
+	font-size: 12.5px;
+	font-variant-numeric: tabular-nums;
+	color: var(--mui-palette-text-secondary);
+}
+
+/* narrow: what is made and handed on, in a line of its own under the head, from the left */
+.frc-tools {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	gap: 2px 0;
+	align-items: center;
+	justify-content: flex-start;
+	padding: 4px 6px;
+	border-bottom: 1px solid var(--mui-palette-divider);
+}
+
+.frc-body {
+	display: flex;
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+.frc-tree {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+	padding: 6px;
+	overflow: auto;
+	overscroll-behavior-y: contain;
+}
+
+.frc[data-wide] .frc-tree {
+	flex: none;
+	width: 340px;
+	border-right: 1px solid var(--mui-palette-divider);
+}
+
+.frc-main {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: auto;
+	overscroll-behavior-y: contain;
+}
+
+.frc-says {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	max-width: 520px;
+	padding: 28px 24px;
+	font-size: 13.5px;
+	color: var(--mui-palette-text-secondary);
+}
+
+.frc-says-title {
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--mui-palette-text-primary);
+}
+
+/* the page of a connection */
+.frc-page {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	max-width: 860px;
+	padding: 16px 20px 28px;
+}
+
+.frc:not([data-wide]) .frc-page {
+	padding: 12px 14px 24px;
+}
+
+.frc-page-head {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	min-width: 0;
+}
+
+.frc-page-mark {
+	display: inline-flex;
+	flex: none;
+	color: var(--mui-palette-text-secondary);
+}
+
+.frc-page-title {
+	min-width: 0;
+	margin: 0;
+	overflow: hidden;
+	font-size: 18px;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.frc-page-sub {
+	font-size: 13px;
+	color: var(--mui-palette-text-secondary);
+	overflow-wrap: anywhere;
+}
+
+.frc-page-tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+
+.frc-check {
+	display: flex;
+	gap: 6px;
+	align-items: flex-start;
+	font-size: 13px;
+	overflow-wrap: anywhere;
+}
+
+.frc-check > svg {
+	flex: none;
+	margin-top: 2px;
+}
+
+.frc-check[data-tone='success'] {
+	color: var(--mui-palette-success-main);
+}
+
+.frc-check[data-tone='error'] {
+	color: var(--mui-palette-error-main);
+}
+
+.frc-note {
+	padding: 8px 12px;
+	font-size: 13px;
+	color: var(--mui-palette-text-secondary);
+	border: 1px dashed var(--mui-palette-divider);
+	border-radius: 8px;
+}
+
+.frc-section {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px 14px 14px;
+	margin-top: 4px;
+	background: var(--mui-palette-background-paper);
+	border: 1px solid var(--mui-palette-divider);
+	border-radius: 10px;
+}
+
+.frc-section-head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+	min-height: 28px;
+}
+
+.frc-section-title {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.frc-form {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	max-width: 540px;
+}
+
+/* the bar of the draft: whether it differs, then Cancel and Save, in one place whatever it says */
+.frc-draft-bar {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	min-height: 32px;
+}
+
+.frc-draft-says {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-size: 12.5px;
+	color: var(--mui-palette-text-secondary);
+}
+
+.frc-draft-says[data-dirty] {
+	color: var(--mui-palette-warning-main);
+}
+
+/* a label and its value, the value and what changes it at the right */
+.frc-kv {
+	display: flex;
+	flex-direction: column;
+}
+
+.frc-kv-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 10px;
+	align-items: center;
+	min-height: 42px;
+	padding: 6px 0;
+	border-top: 1px solid var(--mui-palette-divider);
+}
+
+.frc-kv-key {
+	flex: none;
+	width: 96px;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.frc-kv-value {
+	flex: 1 1 160px;
+	min-width: 0;
+	font-size: 13px;
+	color: var(--mui-palette-text-secondary);
+}
+
+.frc-kv-row[data-secret='none'] .frc-kv-value {
+	color: var(--mui-palette-warning-main);
+}
+
+.frc-empty {
+	font-size: 13px;
+	color: var(--mui-palette-text-secondary);
+}
+
+/* the file access points of a connection: a row each, its name and where it lies, then what is done to it */
+.frc-point-list {
+	display: flex;
+	flex-direction: column;
+}
+
+.frc-point {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 10px;
+	align-items: center;
+	min-height: 44px;
+	padding: 6px 0;
+	border-top: 1px solid var(--mui-palette-divider);
+}
+
+.frc-point-text {
+	display: flex;
+	flex: 1 1 150px;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.frc-point-name {
+	overflow: hidden;
+	font-size: 13.5px;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.frc-point[data-off] .frc-point-name {
+	opacity: 0.6;
+}
+
+.frc-point-sub {
+	overflow: hidden;
+	font-size: 12.5px;
+	color: var(--mui-palette-text-secondary);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.frc-point-tools {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+	justify-content: flex-end;
+}
+
+.frc-point-tools .MuiToggleButton-root {
+	font-size: 12px;
+	text-transform: none;
+}
+
+/* the dialogs: they stand outside the view (of the window) */
+.frc-export-tree {
+	height: 190px;
+	padding: 4px;
+	overflow: auto;
+	overscroll-behavior-y: contain;
+	border: 1px solid var(--mui-palette-divider);
+	border-radius: 8px;
+}
+
+.frc-file-list {
+	height: 104px;
+	padding: 4px 10px;
+	overflow: auto;
+	overscroll-behavior-y: contain;
+	border: 1px solid var(--mui-palette-divider);
+	border-radius: 8px;
+}
+
+.frc-file-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+	column-gap: 12px;
+	align-items: start;
+	min-height: 28px;
+}
+
+.frc-file-name {
+	overflow: hidden;
+	font-size: 13.5px;
+	line-height: 28px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.frc-import-list {
+	display: flex;
+	flex-direction: column;
+	max-height: 300px;
+	overflow: auto;
+	overscroll-behavior-y: contain;
+	border: 1px solid var(--mui-palette-divider);
+	border-radius: 8px;
+}
+
+.frc-import-row {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	padding: 8px 10px;
+}
+
+.frc-import-row + .frc-import-row {
+	border-top: 1px solid var(--mui-palette-divider);
+}
+
+.frc-import-mark {
+	display: inline-flex;
+	flex: none;
+	margin-top: 4px;
+	color: var(--mui-palette-text-secondary);
+}
+
+.frc-import-row[data-state='unread'] .frc-import-mark {
+	color: var(--mui-palette-error-main);
+}
+
+.frc-import-text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.frc-import-name {
+	font-size: 13.5px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.frc-import-folder {
+	font-weight: 400;
+	color: var(--mui-palette-text-secondary);
+}
+
+.frc-import-sub {
+	font-size: 12.5px;
+	color: var(--mui-palette-text-secondary);
+	overflow-wrap: anywhere;
+}
+
+.frc-import-result {
+	font-size: 12.5px;
+	color: var(--mui-palette-success-main);
+	overflow-wrap: anywhere;
+}
+
+.frc-import-result[data-failed] {
+	color: var(--mui-palette-error-main);
+}
+
+.frc-import-end {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	gap: 4px;
+	align-items: flex-end;
+}
+
+.frc-import-secret {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px 14px;
+	border: 1px solid var(--mui-palette-divider);
+	border-radius: 8px;
+}
+
+/* a narrow window (a phone): what a file is said to be, and the agent that takes it, stand under its words */
+@media (max-width: 560px) {
+	.frc-import-row {
+		flex-wrap: wrap;
+	}
+
+	.frc-import-text {
+		flex: 1 1 0;
+	}
+
+	.frc-import-end {
+		flex: 1 0 100%;
+		flex-direction: row;
+		gap: 10px;
+		align-items: center;
+		justify-content: flex-start;
+		padding-left: 52px;
+	}
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect id="tile" x="14" y="14" width="228" height="228" rx="54" fill="#2563eb"/>
+  <path d="M50 92a14 14 0 0 1 14-14h38l18 18h72a14 14 0 0 1 14 14v66a14 14 0 0 1-14 14H64a14 14 0 0 1-14-14z" fill="#ffffff"/>
+  <path d="M106 170a16 16 0 0 1-2-31.9a24 24 0 0 1 46-5.6a19 19 0 0 1 2 37.5z" fill="#2563eb"/>
+</svg>

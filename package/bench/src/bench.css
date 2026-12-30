@@ -1,0 +1,23 @@
+/* the ground a doc page gives before a component's own styles, as much of it as the bench needs */
+html, body, #root {
+	height: 100%;
+	margin: 0;
+}
+
+html {
+	font-family: 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'PingFang SC', sans-serif;
+	-webkit-text-size-adjust: 100%;
+	-webkit-tap-highlight-color: transparent;
+}
+
+body {
+	background: #f5f5f5;
+}
+
+.dark body {
+	background: #121212;
+}
+
+.bench-device {
+	height: 100dvh;
+}

@@ -1,0 +1,8 @@
+# The side panel of the package's doc page.
+sidePanelById:
+  main:
+    tree:
+      - doc: ~file-remote/doc/README.md
+        text: file-remote
+      - doc: ~file-remote/doc/files.md
+        text: The portals Files and Shared

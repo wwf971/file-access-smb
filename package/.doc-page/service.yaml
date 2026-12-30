@@ -1,0 +1,19 @@
+# The service backends of this doc page, and the service it relies on
+# (@react-doc/main/doc_page_impl_service_dashboard.md#service-backends-of-a-page).
+#
+# desk: the backend service subsystem run on this machine with file-remote registered in it, in
+# memory, with a real local agent on a sample folder in a temporary place (launch-dev
+# file-remote-local: local_serve.py --seed of ../backend_aws). It asks for no account, so the backend
+# names no auth provider. A page placed in a cloud names the subsystem of its backend the same way,
+# with the auth provider whose session it is asked with (script-page/file-remote-page.mjs writes that
+# file).
+backendList:
+  - id: desk
+    type: remote-service.subsystem
+    label: This machine
+    config: { url: "http://127.0.0.1:45281" }
+requireList:
+  - template: file-remote
+    backend: desk
+    isRequired: true
+    note: the agents, drives, bookmarks and links of the portals Files and Manage (the one instance of the account)

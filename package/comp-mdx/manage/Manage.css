@@ -1,0 +1,119 @@
+/* The looks of the portal Manage of file-remote that no shared part draws. The controls are Material
+   UI's (react-comp-misc's kit and its theme), the bar and the frame the desk's (desk.css). One face
+   throughout, the page's; a monospace face only for a command to run. */
+.frm {
+	--frm-line: var(--mui-palette-divider);
+	--frm-ground: var(--mui-palette-background-default);
+	--frm-ground-side: var(--color-fd-card, var(--mui-palette-background-paper));
+	height: 100vh;
+	height: 100dvh;
+	color: var(--mui-palette-text-primary);
+	background: var(--frm-ground);
+}
+
+/* a place that waits or says why */
+.frm-wait {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 10px;
+	align-items: center;
+	justify-content: center;
+	min-height: 160px;
+	padding: 24px;
+}
+
+/* the place shown: it scrolls by itself, so the head of its page (StickyHead) stays */
+.frm-scroll {
+	flex: 1 1 auto;
+	min-width: 0;
+	min-height: 0;
+	overflow: auto;
+	overscroll-behavior-y: contain;
+}
+
+/* a place that fills its room and scrolls inside itself (the connections of the account) */
+.frm-fill {
+	display: flex;
+	flex: 1 1 auto;
+	min-width: 0;
+	min-height: 0;
+}
+
+/* the settings of a drive: a row a setting, its words at the left, its control at the right */
+.frm-setting {
+	display: flex;
+	flex-direction: column;
+	max-width: 880px;
+	border-top: 1px solid var(--frm-line);
+}
+
+.frm-setting-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 8px 24px;
+	align-items: center;
+	padding: 10px 0;
+	border-bottom: 1px solid var(--frm-line);
+}
+
+@media (max-width: 760px) {
+	.frm-setting-row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* something that would not hold as it stands, said under what it is about */
+.frm-warning {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	padding: 8px 10px;
+	margin: 6px 0;
+	color: var(--mui-palette-text-primary);
+	background: color-mix(in srgb, var(--mui-palette-warning-main) 10%, transparent);
+	border: 1px solid color-mix(in srgb, var(--mui-palette-warning-main) 35%, transparent);
+	border-radius: 6px;
+}
+
+.frm-warning > svg {
+	flex: none;
+	color: var(--mui-palette-warning-main);
+}
+
+/* from here on: what a dialog draws too. a dialog stands outside the frame of the portal (it is of the
+   window), so these name the colors of the theme, not the variables of the frame.
+   The questionnaire of a drive and a folder looked into: ../file/FileDrive.css */
+/* a command to run: code, so in the face of code */
+.frm-code-line {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	padding: 6px 6px 6px 10px;
+	background: var(--mui-palette-action-hover);
+	border-radius: 6px;
+}
+
+.frm-code-line > code {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-size: 12.5px;
+	overflow-wrap: anywhere;
+}
+
+/* the public links of a drive, a folder each: the folder, then its links */
+.frm-link-folder {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px 0 14px;
+	border-top: 1px solid var(--mui-palette-divider);
+}
+
+.frm-link-folder-head {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	font-size: 14px;
+	font-weight: 600;
+}

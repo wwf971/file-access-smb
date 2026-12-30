@@ -1,0 +1,37 @@
+# The types of the package "file-remote" (@react-doc/main/doc_page_impl_type.md).
+#
+# file-remote.space: what an account has at the file-remote service its doc page relies on: its local
+# agents, its connections, its file access points (in the code: drives), its bookmarks, its public links. The object keeps nothing of the service: where
+# the service is asked is said by the doc page (.doc-page/service.yaml: a backend, and that the page
+# relies on the service template), and every account that opens the page has a space of its own
+# there (doc/README.md).
+typeList:
+  - id: file-remote.space
+    label: File Remote
+    description: "the files an account reaches through its local agents: file access points on network disks, servers and folders at home, the connections they lie on, and the agents that reach them"
+    icon: hard-drive
+    partitionList:
+      - { id: main, label: Main, isDefault: true }
+    # the object in the whole window (@react-doc/main/doc_page_impl_portal.md)
+    portalList:
+      # the files: file access points, tabs, bookmarks, viewers, an editor of texts; the connections (doc/files.md)
+      - id: files
+        label: Files
+        description: "the file access points of the account as a file manager: folders in tabs, bookmarks that nest, pictures, films, sound, pdf and text shown in the page, texts edited, copy, move, upload, download; its connections (SMB, FTP, WebDAV, NFS) made, kept as files, taken in again"
+        color: "#2563eb"
+        comp: FileRemoteFilesPortal
+        deviceList: [browser, desktop, mobile]
+      # the agents, the connections, the file access points and the public links (doc/README.md#the-portal-manage)
+      - id: manage
+        label: Manage
+        description: "the local agents of the account (their state, what each machine can reach), its connections (the address and the account of each disk or server), its file access points (where each lies, read only or editable) and its public links"
+        color: "#3f6f8f"
+        comp: FileRemoteManagePortal
+        deviceList: [browser, desktop]
+      # whoever holds a public link of a folder, without an account (doc/files.md#the-portal-shared)
+      - id: shared
+        label: Shared folder
+        description: one folder as a public link opens it, for whoever holds the link, read only
+        color: "#0d9488"
+        comp: FileRemoteSharedPortal
+        deviceList: [browser, desktop, mobile]

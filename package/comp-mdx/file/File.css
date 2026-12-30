@@ -1,0 +1,1820 @@
+/* The looks of the portal Files that no shared part draws: the frame (a bar, the tabs, a side, the place
+   shown), Home, a folder as a list or as tiles, the bars at its foot (what is chosen, what is pasted), a
+   file shown, the jobs. The controls are Material UI's (react-comp-misc's kit and its theme). One face
+   throughout, the page's; a monospace face only for the text of a file that is code.
+   Laid out by the width of the frame, not of the window (data-wide on .fr-frame, set by FileDesk): a
+   phone, or a narrow pane, has Home and a drawer; a wide one a side panel. */
+.fr {
+	--fr-accent: #2f6fed;
+	--fr-folder: #dba64a;
+	--fr-line: var(--mui-palette-divider);
+	--fr-ground: var(--mui-palette-background-default);
+	--fr-paper: var(--mui-palette-background-paper);
+	--fr-dim: var(--mui-palette-text-secondary);
+	--fr-hover: var(--mui-palette-action-hover);
+	--fr-chosen: color-mix(in srgb, var(--fr-accent) 13%, transparent);
+	--fr-row: 52px;
+	width: 100%;
+	height: 100%;
+	color: var(--mui-palette-text-primary);
+	background: var(--fr-ground);
+}
+
+.dark .fr {
+	--fr-accent: #7aa7ff;
+	--fr-folder: #c9973f;
+}
+
+.fr-frame {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	overflow: hidden;
+}
+
+.fr-frame[data-wide] {
+	--fr-row: 34px;
+}
+
+/* ---------- the bar ---------- */
+.fr-bar {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 4px;
+	height: 44px;
+	box-sizing: border-box;
+	padding: 0 8px;
+	background: var(--fr-paper);
+	border-bottom: 1px solid var(--fr-line);
+}
+
+.fr-bar-title {
+	min-width: 0;
+	margin: 0 4px;
+	overflow: hidden;
+	font-size: 15px;
+	font-weight: 600;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fr-space {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.fr-tabs {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: stretch;
+	min-width: 0;
+	background: var(--fr-paper);
+	border-bottom: 1px solid var(--fr-line);
+}
+
+.fr-body {
+	display: flex;
+	flex: 1 1 0;
+	min-height: 0;
+}
+
+.fr-side {
+	display: flex;
+	flex: 0 0 248px;
+	flex-direction: column;
+	min-height: 0;
+	overflow: auto;
+	background: var(--fr-paper);
+	border-right: 1px solid var(--fr-line);
+}
+
+.fr-side-drawer {
+	display: flex;
+	flex-direction: column;
+	width: min(86vw, 320px);
+	height: 100%;
+	overflow: auto;
+	background: var(--fr-paper);
+}
+
+.fr-main {
+	position: relative;
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+
+/* ---------- the side: places a person goes to ---------- */
+.fr-side-title {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	height: 28px;
+	margin-top: 8px;
+	padding: 0 6px 0 12px;
+	color: var(--fr-dim);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.fr-side-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: calc(100% - 8px);
+	min-height: 30px;
+	margin: 0 4px;
+	padding: 2px 8px;
+	border: 0;
+	border-radius: 6px;
+	color: inherit;
+	font: inherit;
+	font-size: 13px;
+	text-align: left;
+	background: none;
+	cursor: pointer;
+}
+
+.fr-side-drawer .fr-side-row {
+	min-height: 40px;
+	font-size: 14px;
+}
+
+.fr-side-row:hover {
+	background: var(--fr-hover);
+}
+
+.fr-side-row[data-chosen] {
+	background: var(--fr-chosen);
+}
+
+.fr-side-row-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fr-side-row-end {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+	color: var(--fr-dim);
+	font-size: 11.5px;
+}
+
+.fr-side-note {
+	padding: 2px 12px 6px;
+	color: var(--fr-dim);
+	font-size: 12px;
+}
+
+/* rows of the host's own, under the places (file-host.js: sideEntryList) */
+.fr-side-own {
+	flex: none;
+	margin-top: auto;
+	padding: 6px 0;
+	border-top: 1px solid var(--fr-line);
+}
+
+.fr-side-own + .fr-account {
+	margin-top: 0;
+}
+
+/* nobody is signed in: the host's own way in, a row as the others */
+.fr-account[data-sign-in] {
+	padding: 6px 0;
+}
+
+.fr-account {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: auto;
+	padding: 10px 12px;
+	border-top: 1px solid var(--fr-line);
+	font-size: 13px;
+}
+
+/* a mark of a kind of thing: a folder, a file by what it is */
+.fr-icon {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	color: var(--fr-dim);
+}
+
+.fr-icon[data-kind='dir'] {
+	color: var(--fr-folder);
+}
+
+.fr-icon[data-kind='dir'] svg {
+	fill: color-mix(in srgb, var(--fr-folder) 32%, transparent);
+}
+
+.fr-icon[data-kind='image'] { color: #b0559a; }
+.fr-icon[data-kind='video'] { color: #c2453d; }
+.fr-icon[data-kind='audio'] { color: #1f9a8a; }
+.fr-icon[data-kind='pdf'] { color: #d0532b; }
+.fr-icon[data-kind='text'] { color: #3d78d8; }
+.fr-icon[data-kind='drive'] { color: var(--fr-accent); }
+.fr-icon[data-kind='device'] { color: var(--fr-accent); }
+
+/* a small state said in a word: direct or cloud, read only, away */
+.fr-chip {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 3px;
+	height: 20px;
+	padding: 0 7px;
+	border: 1px solid var(--fr-line);
+	border-radius: 10px;
+	color: var(--fr-dim);
+	font: inherit;
+	font-size: 11.5px;
+	font-weight: 500;
+	white-space: nowrap;
+	background: none;
+}
+
+button.fr-chip {
+	cursor: pointer;
+}
+
+button.fr-chip:hover {
+	background: var(--fr-hover);
+}
+
+.fr-chip[data-tone='direct'] {
+	border-color: color-mix(in srgb, #00a63e 55%, transparent);
+	color: #0b8a3a;
+}
+
+.dark .fr-chip[data-tone='direct'] { color: #5fd48a; }
+
+.fr-chip[data-tone='away'] {
+	border-color: color-mix(in srgb, var(--mui-palette-error-main) 45%, transparent);
+	color: var(--mui-palette-error-main);
+}
+
+.fr-chip[data-tone='warn'] {
+	border-color: color-mix(in srgb, var(--mui-palette-warning-main) 50%, transparent);
+	color: var(--mui-palette-warning-main);
+}
+
+/* turned off: a state of its own, filled so it is read on a dimmed tile */
+.fr-chip[data-tone='off'] {
+	border-color: transparent;
+	color: var(--mui-palette-text-primary);
+	background: var(--mui-palette-action-selected);
+}
+
+/* ---------- Home ---------- */
+.fr-home {
+	flex: 1 1 0;
+	min-height: 0;
+	overflow: auto;
+	overscroll-behavior-y: contain;
+	padding: 12px 14px 28px;
+}
+
+.fr-home-inner {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	max-width: 980px;
+	margin: 0 auto;
+}
+
+.fr-section-head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 30px;
+	margin-bottom: 6px;
+}
+
+.fr-section-title {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.fr-section-count {
+	color: var(--fr-dim);
+	font-size: 12px;
+}
+
+/* beside the heading of the drives, while those listed are what the device kept: read again (DriveReadMark) */
+.fr-space-mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	color: var(--fr-dim);
+}
+
+/* in the place of the drives while they are not as the service said them (DriveSays): one line, what is
+   said and what is done about it */
+.fr-space-says {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	margin-bottom: 10px;
+	padding: 8px 12px;
+	font-size: 13.5px;
+}
+
+.fr-space-says-text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.fr-space-says-sub {
+	color: var(--fr-dim);
+	font-size: 12px;
+}
+
+.fr-space-says[data-error] .fr-space-says-name {
+	color: var(--mui-palette-error-main);
+}
+
+.fr-drive-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+	gap: 10px;
+}
+
+.fr-drive {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-height: 96px;
+	padding: 12px;
+	border: 1px solid var(--fr-line);
+	border-radius: 10px;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	background: var(--fr-paper);
+	cursor: pointer;
+}
+
+.fr-drive:hover {
+	border-color: color-mix(in srgb, var(--fr-accent) 55%, var(--fr-line));
+}
+
+.fr-drive[data-away] .fr-drive-name,
+.fr-drive[data-away] .fr-icon {
+	opacity: 0.55;
+}
+
+/* a drive turned off: kept and listed, dimmed, its state in a chip; nothing of it is opened */
+.fr-drive[data-off] {
+	border-style: dashed;
+	background: none;
+}
+
+.fr-drive[data-off] .fr-drive-name,
+.fr-drive[data-off] .fr-drive-sub,
+.fr-drive[data-off] .fr-icon {
+	opacity: 0.5;
+}
+
+/* the ⋯ of a drive: at the end of the head of its tile, at the end of its row in the side */
+.fr-drive-menu {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	margin: -6px -6px -6px auto;
+}
+
+.fr-side-row .fr-drive-menu {
+	margin: -2px -4px -2px 0;
+}
+
+.fr-drive-menu-wait {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+}
+
+.fr-side-row .fr-drive-menu-wait {
+	width: 18px;
+}
+
+/* wide: the ⋯ of a row of the side shows under the pointer (a finger has none: it always shows) */
+.fr-frame[data-wide] .fr-side-row .fr-drive-menu button {
+	opacity: 0;
+}
+
+.fr-frame[data-wide] .fr-side-row:hover .fr-drive-menu button,
+.fr-frame[data-wide] .fr-side-row .fr-drive-menu button:focus-visible,
+.fr-frame[data-wide] .fr-side-row .fr-drive-menu button[aria-expanded='true'] {
+	opacity: 1;
+}
+
+.fr-drive-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.fr-drive-name {
+	min-width: 0;
+	overflow: hidden;
+	font-size: 14.5px;
+	font-weight: 600;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fr-drive-sub {
+	overflow: hidden;
+	color: var(--fr-dim);
+	font-size: 12px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fr-drive-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-top: auto;
+}
+
+.fr-card {
+	border: 1px solid var(--fr-line);
+	border-radius: 10px;
+	background: var(--fr-paper);
+	overflow: hidden;
+}
+
+.fr-card-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	min-height: 44px;
+	padding: 4px 12px;
+	border: 0;
+	border-top: 1px solid var(--fr-line);
+	color: inherit;
+	font: inherit;
+	font-size: 13.5px;
+	text-align: left;
+	background: none;
+	cursor: pointer;
+}
+
+.fr-frame[data-wide] .fr-card-row {
+	min-height: 36px;
+	font-size: 13px;
+}
+
+.fr-card-row:first-child {
+	border-top: 0;
+}
+
+.fr-card-row:hover {
+	background: var(--fr-hover);
+}
+
+.fr-card-row-text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.fr-card-row-name,
+.fr-card-row-sub {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fr-card-row-sub {
+	color: var(--fr-dim);
+	font-size: 12px;
+}
+
+.fr-card-row-end {
+	flex: none;
+	color: var(--fr-dim);
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.fr-card-empty {
+	padding: 12px;
+	color: var(--fr-dim);
+	font-size: 13px;
+}
+
+.fr-card-empty-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 10px;
+}
+
+.fr-card-empty-actions:empty {
+	display: none;
+}
+
+/* ---------- a folder: the path, the tools ---------- */
+.fr-path {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 2px;
+	height: 42px;
+	box-sizing: border-box;
+	padding: 0 6px;
+	border-bottom: 1px solid var(--fr-line);
+}
+
+.fr-frame[data-wide] .fr-path {
+	height: 36px;
+}
+
+.fr-path-steps {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	min-width: 0;
+	overflow-x: auto;
+	scrollbar-width: none;
+	white-space: nowrap;
+}
+
+.fr-path-steps::-webkit-scrollbar {
+	display: none;
+}
+
+.fr-path-step {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 5px;
+	height: 30px;
+	padding: 0 6px;
+	border: 0;
+	border-radius: 6px;
+	color: var(--fr-dim);
+	font: inherit;
+	font-size: 14px;
+	background: none;
+	cursor: pointer;
+}
+
+.fr-frame[data-wide] .fr-path-step {
+	height: 26px;
+	font-size: 13px;
+}
+
+.fr-path-step:hover {
+	color: inherit;
+	background: var(--fr-hover);
+}
+
+.fr-path-step[data-last] {
+	color: inherit;
+	font-weight: 600;
+}
+
+.fr-path-sep {
+	display: inline-flex;
+	flex: none;
+	color: var(--fr-dim);
+	opacity: 0.6;
+}
+
+.fr-tools {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 4px;
+	height: 42px;
+	box-sizing: border-box;
+	padding: 0 8px;
+	border-bottom: 1px solid var(--fr-line);
+}
+
+.fr-frame[data-wide] .fr-tools {
+	height: 40px;
+}
+
+.fr-tools-find {
+	flex: 1 1 auto;
+	min-width: 60px;
+	max-width: 360px;
+}
+
+/* ---------- a folder: what it holds ---------- */
+.fr-scroll {
+	position: relative;
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	min-height: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+.fr-pull {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 0;
+	overflow: hidden;
+	color: var(--fr-dim);
+	font-size: 12px;
+}
+
+.fr-list-head {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: none;
+	flex: none;
+	align-items: center;
+	gap: 8px;
+	height: 28px;
+	padding: 0 12px 0 8px;
+	border-bottom: 1px solid var(--fr-line);
+	color: var(--fr-dim);
+	font-size: 12px;
+	background: var(--fr-ground);
+}
+
+.fr-frame[data-wide] .fr-list-head {
+	display: flex;
+}
+
+.fr-list-head button {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	padding: 0;
+	border: 0;
+	color: inherit;
+	font: inherit;
+	background: none;
+	cursor: pointer;
+}
+
+.fr-list-head button:hover {
+	color: var(--mui-palette-text-primary);
+}
+
+.fr-col-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding-left: 30px;
+}
+
+.fr-col-size {
+	flex: 0 0 96px;
+	text-align: right;
+}
+
+.fr-col-time {
+	flex: 0 0 168px;
+	text-align: right;
+}
+
+.fr-col-size button,
+.fr-col-time button {
+	margin-left: auto;
+}
+
+.fr-col-end {
+	flex: 0 0 34px;
+}
+
+.fr-row {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 10px;
+	height: var(--fr-row);
+	box-sizing: border-box;
+	padding: 0 12px 0 14px;
+	border-bottom: 1px solid color-mix(in srgb, var(--fr-line) 55%, transparent);
+	cursor: pointer;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.fr-frame[data-wide] .fr-row {
+	gap: 8px;
+	padding: 0 12px 0 8px;
+	border-bottom: 0;
+}
+
+.fr-row:hover {
+	background: var(--fr-hover);
+}
+
+.fr-row[data-chosen] {
+	background: var(--fr-chosen);
+}
+
+.fr-row[data-cut] .fr-row-text,
+.fr-row[data-cut] .fr-row-mark {
+	opacity: 0.45;
+}
+
+.fr-row[data-barred] .fr-row-text {
+	color: var(--fr-dim);
+}
+
+.fr-row-mark {
+	position: relative;
+	display: flex;
+	flex: 0 0 38px;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border-radius: 6px;
+	overflow: hidden;
+}
+
+/* choosing: the box of a row takes little room, and the mark stands close to it */
+.fr-frame:not([data-wide]) .fr-row > .fr-row-tick {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	margin: 0 -4px 0 -8px;
+}
+
+.fr-frame[data-wide] .fr-row-mark {
+	flex-basis: 22px;
+	width: 22px;
+	height: 22px;
+	border-radius: 3px;
+}
+
+.fr-row-mark img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.fr-row-text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	justify-content: center;
+	min-width: 0;
+}
+
+.fr-row-name {
+	overflow: hidden;
+	font-size: 15px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fr-frame[data-wide] .fr-row-name {
+	font-size: 13px;
+}
+
+.fr-row-sub {
+	display: flex;
+	gap: 6px;
+	justify-content: space-between;
+	overflow: hidden;
+	color: var(--fr-dim);
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+/* wide: what stands under a name on a phone stands in columns */
+.fr-frame[data-wide] .fr-row-sub {
+	display: none;
+}
+
+.fr-row-size,
+.fr-row-time {
+	display: none;
+	color: var(--fr-dim);
+	font-size: 12.5px;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.fr-frame[data-wide] .fr-row-size,
+.fr-frame[data-wide] .fr-row-time {
+	display: block;
+}
+
+.fr-row-more {
+	display: none;
+	flex: 0 0 34px;
+	justify-content: flex-end;
+}
+
+.fr-frame[data-wide] .fr-row-more {
+	display: flex;
+}
+
+.fr-frame[data-wide] .fr-row:not(:hover):not([data-chosen]) .fr-row-more button {
+	opacity: 0;
+}
+
+.fr-tick {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	box-sizing: border-box;
+	border: 1.5px solid var(--fr-dim);
+	border-radius: 50%;
+	color: transparent;
+}
+
+.fr-frame[data-wide] .fr-tick {
+	width: 16px;
+	height: 16px;
+	border-radius: 4px;
+}
+
+.fr-tick[data-on] {
+	border-color: var(--fr-accent);
+	color: #fff;
+	background: var(--fr-accent);
+}
+
+/* wide: the box of a row shows under the pointer, and while anything is chosen */
+.fr-frame[data-wide] .fr-row:not(:hover) .fr-tick:not([data-on]):not([data-shown]) {
+	visibility: hidden;
+}
+
+/* tiles */
+.fr-grid {
+	display: grid;
+	flex: none;
+	grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+	gap: 6px;
+	padding: 8px;
+}
+
+.fr-frame[data-wide] .fr-grid {
+	grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+	gap: 8px;
+	padding: 10px;
+}
+
+.fr-tile {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 6px;
+	border-radius: 8px;
+	cursor: pointer;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.fr-tile:hover {
+	background: var(--fr-hover);
+}
+
+.fr-tile[data-chosen] {
+	background: var(--fr-chosen);
+}
+
+.fr-tile[data-cut] {
+	opacity: 0.45;
+}
+
+.fr-tile-mark {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 1.25;
+	border-radius: 6px;
+	overflow: hidden;
+	background: color-mix(in srgb, var(--fr-line) 35%, transparent);
+}
+
+.fr-tile-mark img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.fr-tile-name {
+	display: -webkit-box;
+	overflow: hidden;
+	font-size: 12.5px;
+	line-height: 1.3;
+	text-align: center;
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.fr-tile-sub {
+	overflow: hidden;
+	color: var(--fr-dim);
+	font-size: 11px;
+	text-align: center;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fr-tile .fr-tick {
+	position: absolute;
+	top: 10px;
+	left: 10px;
+	background-color: var(--fr-paper);
+}
+
+.fr-tile .fr-tick[data-on] {
+	background-color: var(--fr-accent);
+}
+
+.fr-tile:not(:hover) .fr-tick:not([data-on]):not([data-shown]) {
+	visibility: hidden;
+}
+
+.fr-list-foot {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	min-height: 44px;
+	padding: 6px 12px 18px;
+	color: var(--fr-dim);
+	font-size: 12px;
+}
+
+/* a place with nothing to list, or that was not read: said in the middle */
+.fr-says {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 180px;
+	padding: 24px;
+	text-align: center;
+}
+
+.fr-says-title {
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.fr-says-text {
+	max-width: 420px;
+	color: var(--fr-dim);
+	font-size: 13px;
+}
+
+.fr-says[data-error] .fr-says-title {
+	color: var(--mui-palette-error-main);
+}
+
+.fr-search-head {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 8px;
+	min-height: 36px;
+	padding: 0 8px 0 14px;
+	border-bottom: 1px solid var(--fr-line);
+	color: var(--fr-dim);
+	font-size: 12.5px;
+}
+
+/* ---------- the bars at the foot of a folder ---------- */
+.fr-foot {
+	display: flex;
+	flex: 0 0 auto;
+	flex-direction: column;
+	background: var(--fr-paper);
+	border-top: 1px solid var(--fr-line);
+}
+
+.fr-foot-line {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 40px;
+	padding: 0 6px 0 12px;
+	font-size: 13px;
+}
+
+.fr-foot-text {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fr-actions {
+	display: flex;
+	gap: 2px;
+	padding: 2px 4px 6px;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.fr-actions::-webkit-scrollbar {
+	display: none;
+}
+
+.fr-action {
+	display: flex;
+	flex: 1 0 auto;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	min-width: 56px;
+	padding: 5px 6px 4px;
+	border: 0;
+	border-radius: 8px;
+	color: inherit;
+	font: inherit;
+	font-size: 11px;
+	background: none;
+	cursor: pointer;
+}
+
+.fr-frame[data-wide] .fr-action {
+	flex: 0 0 auto;
+	flex-direction: row;
+	gap: 6px;
+	min-width: 0;
+	padding: 5px 10px;
+	font-size: 12.5px;
+}
+
+.fr-frame[data-wide] .fr-actions {
+	padding: 0 8px 6px;
+}
+
+.fr-action:hover {
+	background: var(--fr-hover);
+}
+
+.fr-action[data-tone='danger'] {
+	color: var(--mui-palette-error-main);
+}
+
+.fr-action[aria-disabled='true'] {
+	color: var(--mui-palette-text-disabled);
+	cursor: not-allowed;
+}
+
+/* the groups that wait to be pasted: one above the other, each with its own button */
+.fr-paste-stack {
+	max-height: 44%;
+	overflow-y: auto;
+}
+
+.fr-paste + .fr-paste {
+	border-top: 1px solid color-mix(in srgb, var(--fr-line) 60%, transparent);
+}
+
+.fr-paste-line {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 48px;
+	padding: 2px 4px 2px 8px;
+}
+
+.fr-paste-what {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	padding: 4px 4px 4px 2px;
+	border: 0;
+	border-radius: 8px;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	background: none;
+	cursor: pointer;
+}
+
+.fr-paste-what:hover {
+	background: var(--fr-hover);
+}
+
+.fr-paste-icon {
+	display: inline-flex;
+	flex: none;
+	color: var(--fr-accent);
+}
+
+.fr-paste[data-mode='move'] .fr-paste-icon {
+	color: var(--fr-folder);
+}
+
+.fr-paste-text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.fr-paste-name,
+.fr-paste-from {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fr-paste-name {
+	font-size: 13.5px;
+}
+
+.fr-paste-from {
+	color: var(--fr-dim);
+	font-size: 11.5px;
+}
+
+.fr-paste-off.MuiButton-root {
+	opacity: 0.45;
+}
+
+.fr-paste-list {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	max-height: 168px;
+	padding: 0 12px 8px 34px;
+	overflow-y: auto;
+	font-size: 12.5px;
+}
+
+.fr-paste-item {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+
+.fr-paste-item-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fr-paste-item-size,
+.fr-paste-more {
+	flex: none;
+	color: var(--fr-dim);
+}
+
+/* what was said last: a line near the foot, over the bar of what waits to be pasted, gone after a while */
+.fr-notice {
+	position: absolute;
+	right: 12px;
+	bottom: 56px;
+	left: 12px;
+	z-index: 30;
+	display: flex;
+	justify-content: center;
+	pointer-events: none;
+}
+
+/* in a folder: just above its foot, whatever stands there (what is chosen, the groups that wait to be pasted) */
+.fr-notice-slot {
+	position: relative;
+	z-index: 30;
+	flex: none;
+	height: 0;
+}
+
+.fr-notice-slot .fr-notice {
+	bottom: 10px;
+}
+
+.fr-notice-box {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	max-width: 560px;
+	padding: 6px 6px 6px 12px;
+	border: 1px solid var(--fr-line);
+	border-radius: 8px;
+	font-size: 13px;
+	background: var(--fr-paper);
+	box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18);
+	/* what lies under it is pressed through it: only its ✕ takes a press */
+	pointer-events: none;
+}
+
+.fr-notice-box .MuiIconButton-root {
+	pointer-events: auto;
+}
+
+/* its mark keeps its size beside words that take two lines */
+.fr-notice-box > svg {
+	flex: none;
+}
+
+.fr-notice-box[data-tone='error'] {
+	border-color: color-mix(in srgb, var(--mui-palette-error-main) 55%, transparent);
+}
+
+.fr-notice-box[data-tone='success'] > svg:first-child {
+	color: var(--mui-palette-success-main);
+}
+
+.fr-notice-box[data-tone='error'] > svg:first-child {
+	color: var(--mui-palette-error-main);
+}
+
+/* ---------- what covers the desk beside a file shown: the connections of the account (FileConnection.jsx) ---------- */
+/* over what is said in a folder (z 30): what is said while it is shown stands inside it */
+.fr-layer {
+	position: absolute;
+	inset: 0;
+	z-index: 40;
+	display: flex;
+	background: var(--fr-ground);
+}
+
+/* ---------- a file shown ---------- */
+.fr-viewer {
+	position: absolute;
+	inset: 0;
+	z-index: 20;
+	display: flex;
+	flex-direction: column;
+	background: var(--fr-ground);
+}
+
+.fr-viewer[data-dark] {
+	color: #f2f2f2;
+	background: #0c0c0c;
+}
+
+.fr-viewer-bar {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 4px;
+	height: 46px;
+	box-sizing: border-box;
+	padding: 0 8px 0 4px;
+	border-bottom: 1px solid var(--fr-line);
+}
+
+.fr-viewer[data-dark] .fr-viewer-bar {
+	border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+.fr-viewer[data-dark] .fr-viewer-bar .MuiIconButton-root {
+	color: #f2f2f2;
+}
+
+.fr-viewer[data-dark] .MuiButton-root {
+	border-color: rgba(255, 255, 255, 0.4);
+	color: #f2f2f2;
+}
+
+.fr-viewer[data-dark] .MuiLinearProgress-root {
+	background: rgba(255, 255, 255, 0.2);
+}
+
+.fr-viewer[data-dark] .MuiLinearProgress-bar {
+	background: #f2f2f2;
+}
+
+.fr-viewer[data-dark] .fr-says-title,
+.fr-viewer[data-dark] .fr-says-text {
+	color: #f2f2f2;
+}
+
+.fr-viewer-name {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.fr-viewer-name-main,
+.fr-viewer-name-sub {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fr-viewer-name-main {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.fr-viewer-name-sub {
+	font-size: 11.5px;
+	opacity: 0.65;
+}
+
+.fr-viewer-body {
+	position: relative;
+	display: flex;
+	flex: 1 1 0;
+	align-items: center;
+	justify-content: center;
+	min-height: 0;
+	overflow: hidden;
+}
+
+/* the one shown with the one before and after beside it: a strip that follows the finger sideways */
+.fr-pager {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	touch-action: pan-y;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.fr-pager-strip {
+	position: absolute;
+	inset: 0;
+	will-change: transform;
+}
+
+.fr-pager-slide {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+}
+
+.fr-viewer-rest {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	max-width: 80%;
+	text-align: center;
+	opacity: 0.8;
+}
+
+.fr-viewer-over {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #fff;
+	pointer-events: none;
+}
+
+.fr-viewer-over .fr-bring {
+	padding: 14px 16px;
+	border-radius: 10px;
+	background: rgba(0, 0, 0, 0.55);
+	pointer-events: auto;
+}
+
+.fr-viewer-busy {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	display: flex;
+	padding: 6px;
+	border-radius: 50%;
+	color: #fff;
+	background: rgba(0, 0, 0, 0.45);
+	pointer-events: none;
+}
+
+/* a picture in its stage; the small picture of the folder in its place until its own bytes are drawn */
+.fr-viewer-picture {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	user-select: none;
+	-webkit-user-drag: none;
+	pointer-events: none;
+}
+
+.fr-viewer-picture[data-thumb] {
+	filter: blur(6px);
+	opacity: 0.9;
+}
+
+.fr-viewer-step {
+	position: absolute;
+	top: 50%;
+	z-index: 2;
+	display: none;
+	transform: translateY(-50%);
+}
+
+.fr-frame[data-wide] .fr-viewer-step {
+	display: block;
+}
+
+.fr-viewer-step[data-way='before'] { left: 10px; }
+.fr-viewer-step[data-way='after'] { right: 10px; }
+
+.fr-viewer-step .MuiIconButton-root {
+	color: #fff;
+	background: rgba(0, 0, 0, 0.42);
+}
+
+.fr-viewer-count {
+	position: absolute;
+	bottom: 12px;
+	left: 50%;
+	z-index: 2;
+	padding: 2px 10px;
+	border-radius: 10px;
+	color: #fff;
+	font-size: 12px;
+	background: rgba(0, 0, 0, 0.5);
+	transform: translateX(-50%);
+}
+
+/* over a film: at its top (its controls stand at the foot), and gone with its controls */
+.fr-pager[data-kind='video'] .fr-viewer-count {
+	top: 12px;
+	bottom: auto;
+	transition: opacity 160ms;
+}
+
+.fr-pager:has([data-film-shown='none']) .fr-viewer-count,
+.fr-pager:has([data-film-shown='none']) .fr-viewer-step {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.fr-viewer-audio {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 18px;
+	width: min(92%, 520px);
+}
+
+.fr-viewer-audio audio {
+	width: 100%;
+}
+
+.fr-viewer-frame {
+	width: 100%;
+	height: 100%;
+	border: 0;
+	background: #fff;
+}
+
+.fr-viewer-pdf {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	height: 100%;
+	box-sizing: border-box;
+	padding: 10px 0 24px;
+	overflow: auto;
+	/* up and down is its own; sideways is the strip's (a box that scrolls takes both unless it says so) */
+	touch-action: pan-y;
+	overscroll-behavior: contain;
+	background: color-mix(in srgb, var(--fr-line) 60%, var(--fr-ground));
+}
+
+.fr-viewer-pdf canvas {
+	display: block;
+	flex: none;
+	max-width: calc(100% - 16px);
+	background: #fff;
+	box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18);
+}
+
+.fr-viewer-text {
+	align-self: stretch;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 14px 16px 40px;
+	overflow: auto;
+	border: 0;
+	outline: 0;
+	color: inherit;
+	font: inherit;
+	font-size: 14px;
+	line-height: 1.55;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	background: none;
+	resize: none;
+	box-sizing: border-box;
+}
+
+.fr-viewer-text[data-code] {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 13px;
+}
+
+.fr-viewer-card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	width: min(92%, 420px);
+	box-sizing: border-box;
+	padding: 24px;
+	border: 1px solid var(--fr-line);
+	border-radius: 12px;
+	text-align: center;
+	background: var(--fr-paper);
+}
+
+.fr-viewer-card-name {
+	font-size: 15px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.fr-bring {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	width: min(86%, 360px);
+	text-align: center;
+	font-size: 13px;
+}
+
+.fr-bring .MuiLinearProgress-root {
+	width: 100%;
+}
+
+/* ---------- jobs ---------- */
+.fr-job-panel {
+	display: flex;
+	flex-direction: column;
+	width: min(100vw, 420px);
+	max-width: 100%;
+	max-height: min(70vh, 560px);
+}
+
+.fr-job-head {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	padding: 0 6px 0 14px;
+	border-bottom: 1px solid var(--fr-line);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.fr-job-list {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: auto;
+}
+
+.fr-job {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 9px 8px 9px 14px;
+	border-bottom: 1px solid color-mix(in srgb, var(--fr-line) 55%, transparent);
+}
+
+.fr-job-line {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 24px;
+}
+
+.fr-job-title {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	font-size: 13px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fr-job-says {
+	overflow: hidden;
+	color: var(--fr-dim);
+	font-size: 12px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fr-job[data-state='failed'] .fr-job-says {
+	color: var(--mui-palette-error-main);
+	white-space: normal;
+}
+
+.fr-job-fail {
+	margin: 2px 0 0;
+	padding: 0 0 0 16px;
+	color: var(--fr-dim);
+	font-size: 12px;
+}
+
+/* ---------- links, bookmarks, details ---------- */
+.fr-link {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 10px 0;
+	border-top: 1px solid var(--fr-line);
+}
+
+.fr-link:first-child {
+	border-top: 0;
+}
+
+.fr-link-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	min-height: 26px;
+	font-size: 13px;
+}
+
+.fr-link-what {
+	flex: 1 1 140px;
+	min-width: 0;
+	font-weight: 500;
+	overflow-wrap: anywhere;
+}
+
+.fr-link-url {
+	min-width: 0;
+	overflow: hidden;
+	color: var(--fr-dim);
+	font-size: 12px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fr-link-sub {
+	color: var(--fr-dim);
+	font-size: 12px;
+}
+
+.fr-kv {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 6px 16px;
+	margin: 0;
+	font-size: 13px;
+}
+
+.fr-kv dt {
+	color: var(--fr-dim);
+}
+
+.fr-kv dd {
+	margin: 0;
+	text-align: right;
+	overflow-wrap: anywhere;
+}
+
+.fr-bm-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 40px;
+	padding: 0 4px 0 12px;
+	border-top: 1px solid var(--fr-line);
+	font-size: 13.5px;
+	cursor: pointer;
+}
+
+.fr-side .fr-bm-row,
+.fr-side-drawer .fr-bm-row {
+	border-top: 0;
+}
+
+.fr-frame[data-wide] .fr-bm-row {
+	min-height: 32px;
+	font-size: 13px;
+}
+
+.fr-bm-row:first-child {
+	border-top: 0;
+}
+
+.fr-bm-row:hover {
+	background: var(--fr-hover);
+}
+
+.fr-bm-row[data-gone] .fr-bm-name {
+	color: var(--fr-dim);
+	text-decoration: line-through;
+}
+
+.fr-bm-row[data-drop='into'] {
+	background: var(--fr-chosen);
+}
+
+.fr-bm-row[data-drop='before'] {
+	box-shadow: inset 0 2px 0 var(--fr-accent);
+}
+
+.fr-bm-row[data-drop='after'] {
+	box-shadow: inset 0 -2px 0 var(--fr-accent);
+}
+
+.fr-bm-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fr-bm-sub {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--fr-dim);
+	font-size: 12px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fr-fold {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	color: var(--fr-dim);
+	background: none;
+	cursor: pointer;
+}
+
+.fr-fold:hover {
+	background: var(--fr-hover);
+}
+
+.fr-spin {
+	animation: fr-spin 0.9s linear infinite;
+}
+
+@keyframes fr-spin {
+	to { transform: rotate(360deg); }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "file-remote-bench",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "The Files UI of the package file-remote (..) drawn alone, over a world kept in the memory of the page or over a backend service subsystem of this machine: what its looks are checked on. Documented in ../doc/files.md#the-bench.",
+  "scripts": {
+    "dev": "vite --port 45286"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@mui/icons-material": "^7.3.0",
+    "@mui/material": "^7.3.0",
+    "lucide-react": "^1.33.0",
+    "mobx": "^6.16.1",
+    "mobx-react-lite": "^4.1.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "yaml": "^2.8.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.0",
+    "vite": "^7.3.0"
+  }
+}

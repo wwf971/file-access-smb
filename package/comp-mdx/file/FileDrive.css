@@ -1,0 +1,285 @@
+/* The looks of the questionnaire of a drive (FileDrive.jsx), which the portal Files and the portal Manage
+   both draw. A dialog stands outside the frame of a portal (it is of the window), so these name the
+   colors of the theme, not the variables of a frame. */
+
+/* what will be made, at the end of the questionnaire */
+.fr-made {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 6px 20px;
+	margin: 0;
+	font-size: 14px;
+}
+
+.fr-made > dt {
+	color: var(--mui-palette-text-secondary);
+}
+
+.fr-made > dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+/* a folder looked into: where it is, then its folders */
+.fr-look {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	height: 260px;
+	border: 1px solid var(--mui-palette-divider);
+	border-radius: 8px;
+}
+
+.fr-look-path {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	gap: 2px;
+	align-items: center;
+	min-height: 34px;
+	padding: 6px 8px;
+	font-size: 13px;
+	border-bottom: 1px solid var(--mui-palette-divider);
+}
+
+.fr-look-list {
+	flex: 1 1 0;
+	min-height: 0;
+	padding: 4px 0;
+	overflow: auto;
+}
+
+.fr-look-row.MuiButtonBase-root {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	justify-content: flex-start;
+	width: 100%;
+	min-height: 24px;
+	padding: 2px 12px;
+	font-size: 13px;
+	text-align: left;
+}
+
+.fr-look-row.MuiButtonBase-root:hover {
+	background: var(--mui-palette-action-hover);
+}
+
+/* one answer among a few, each a tight row (the agents of a new connection, what an access point lies on):
+   a round mark, a mark of its kind, its name with a line under it, a state at its end */
+.fr-pick {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.fr-pick-head {
+	display: flex;
+	gap: 8px;
+	align-items: baseline;
+	margin: 6px 0 0;
+	font-size: 12.5px;
+	color: var(--mui-palette-text-secondary);
+}
+
+.fr-pick-head > b {
+	font-weight: 600;
+	color: var(--mui-palette-text-primary);
+}
+
+.fr-pick-row.MuiButtonBase-root {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	justify-content: flex-start;
+	width: 100%;
+	min-height: 46px;
+	padding: 6px 12px;
+	text-align: left;
+	border: 1.5px solid var(--mui-palette-divider);
+	border-radius: 8px;
+	transition: border-color 120ms, background-color 120ms;
+}
+
+.fr-pick-row.MuiButtonBase-root:hover {
+	border-color: var(--mui-palette-text-secondary);
+}
+
+.fr-pick-row[data-chosen] {
+	background: var(--mui-palette-action-selected);
+	border-color: var(--mui-palette-primary-main);
+}
+
+.fr-pick-row[data-chosen]:hover {
+	border-color: var(--mui-palette-primary-main);
+}
+
+.fr-pick-row[data-new] {
+	border-style: dashed;
+}
+
+.fr-pick-row[data-off] {
+	opacity: 0.62;
+}
+
+.fr-pick-row > svg {
+	flex: none;
+	color: var(--mui-palette-text-secondary);
+}
+
+.fr-pick-row[data-chosen] > svg {
+	color: var(--mui-palette-primary-main);
+}
+
+.fr-pick-mark {
+	box-sizing: border-box;
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 18px;
+	height: 18px;
+	border: 2px solid var(--mui-palette-text-disabled);
+	border-radius: 50%;
+}
+
+.fr-pick-row[data-chosen] .fr-pick-mark {
+	border-color: var(--mui-palette-primary-main);
+}
+
+.fr-pick-row[data-chosen] .fr-pick-mark::after {
+	width: 8px;
+	height: 8px;
+	content: '';
+	background: var(--mui-palette-primary-main);
+	border-radius: 50%;
+}
+
+.fr-pick-text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.fr-pick-name {
+	overflow: hidden;
+	font-size: 14px;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.fr-pick-sub {
+	font-size: 12.5px;
+	color: var(--mui-palette-text-secondary);
+	overflow-wrap: anywhere;
+}
+
+.fr-pick-why {
+	font-size: 12.5px;
+	color: var(--mui-palette-warning-main);
+}
+
+.fr-pick-end {
+	flex: none;
+}
+
+/* Connect now, and what the agent said: beside the button, one line or two, in one place whatever it says */
+.fr-connect {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	min-height: 64px;
+}
+
+.fr-connect > span:first-of-type {
+	flex: none;
+}
+
+.fr-connect-said {
+	display: flex;
+	flex: 1 1 auto;
+	gap: 6px;
+	align-items: flex-start;
+	min-width: 0;
+	padding-top: 7px;
+	line-height: 1.4;
+	font-size: 13px;
+	color: var(--mui-palette-text-secondary);
+}
+
+.fr-connect-said > svg {
+	flex: none;
+	margin-top: 2px;
+}
+
+.fr-connect-said[data-tone='success'] {
+	color: var(--mui-palette-success-main);
+}
+
+.fr-connect-said[data-tone='error'] {
+	color: var(--mui-palette-error-main);
+}
+
+/* where the access point will lie, under the folders walked */
+.fr-look-says {
+	font-size: 13px;
+	color: var(--mui-palette-text-secondary);
+	overflow-wrap: anywhere;
+}
+
+.fr-look-says > b {
+	font-weight: 600;
+	color: var(--mui-palette-text-primary);
+}
+
+/* the name of a row and its state on one line, what is said of it under them, as wide as the row */
+.fr-pick-line {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	min-width: 0;
+}
+
+.fr-pick-line > .fr-pick-name {
+	flex: 0 1 auto;
+	min-width: 0;
+}
+
+.fr-pick-line > :not(.fr-pick-name) {
+	flex: none;
+}
+
+.fr-pick-name,
+.fr-pick-sub,
+.fr-pick-why {
+	line-height: 1.35;
+}
+
+/* what a choice asks next, right under it: one step in */
+.fr-pick-inner {
+	padding: 2px 0 6px 28px;
+}
+
+.fr-pick-inner .fr-pick-row.MuiButtonBase-root {
+	min-height: 38px;
+	padding: 4px 12px;
+}
+
+/* said beside what is typed: a connection there is already to the same address */
+.fr-same {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	padding: 8px 12px;
+	font-size: 13px;
+	line-height: 1.4;
+	color: var(--mui-palette-text-secondary);
+	border: 1px dashed var(--mui-palette-divider);
+	border-radius: 8px;
+}
+
+.fr-same b {
+	font-weight: 600;
+	color: var(--mui-palette-text-primary);
+}
